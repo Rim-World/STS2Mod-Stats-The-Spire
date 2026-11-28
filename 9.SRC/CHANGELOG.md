@@ -2,6 +2,24 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.14.1] - 2026-11-29
+
+### Fixed
+- The card and potion top-bar indicators no longer overlap their icons or neighboring controls. Each indicator root now reserves 248 layout units; the text reserves 190 units and uses 20 px.
+- The top-bar text no longer shows `普通`, `精英`, or `Boss`. Each item shows only `normal% / elite%`.
+
+### Changed
+- `CardDropOddsIndicator` and `PotionOddsIndicator` use one `Label` instead of two stacked labels.
+- `FormatCompactPercent` removes `.0` from whole percentages: `0%`, `100%`.
+- Removed the unused top-bar `odds.regular_short`, `odds.elite_short`, and `carddrop.boss_short` localization keys.
+
+### Verification
+- `OddsSummaryProbe` 1.14.1 PASS: card `0.5% / 18.3%`; potion `0% / 2.5%`; forced `100% / 100%`; both indicators 248×56 with 20 px text; HBox gap check passed.
+- 2560×1440 screenshots: `odds-topbar-layout.png`, `odds-card-panel.png`, `odds-potion-panel.png`.
+- v0.111.1 and v0.114.0 Release builds: 0 errors, 7 existing nullable warnings; DLL 576,512 bytes; SHA-256 `176739baa3c11af84f57a19b8f4658ba8a25dcd2c9b47934ea0dd9f7fd9c6864`; both hashes equal.
+- Installed to `mods/sts2_statsthespire_local`; `v1.14.1 initializing`, settings page and `Ctrl+F8` registered; test probe removed.
+- User in-game visual check is not confirmed.
+
 ## [1.14.0] - 2026-11-29
 
 ### Added

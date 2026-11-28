@@ -1,0 +1,11 @@
+{
+  "id": "sts2_odds_summary_probe_1141",
+  "name": "StatsTheSpire Odds Summary Probe 1.14.1",
+  "author": "test",
+  "description": "Test-only probe for single-line numeric odds, rare-card icon, fixed indicator width, and card table spacing.",
+  "version": "1.14.1",
+  "has_dll": true,
+  "has_pck": false,
+  "affects_gameplay": false,
+  "min_game_version": "0.111.1"
+}

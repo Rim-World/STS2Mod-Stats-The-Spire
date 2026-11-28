@@ -143,10 +143,6 @@ public static class L
         ["potion.regular"] = "Regular combat drop",
         ["potion.elite"] = "Elite combat drop",
 
-        // Compact top-bar labels
-        ["odds.regular_short"] = "Normal",
-        ["odds.elite_short"] = "Elite",
-
         // Card drop odds (§3.17)
         ["carddrop.title"] = "Next Base Card Reward",
         ["carddrop.subtitle_3"] = "3 cards in this group; extra reward groups excluded",
@@ -156,7 +152,6 @@ public static class L
         ["carddrop.col_regular"] = "Regular",
         ["carddrop.col_elite"] = "Elite",
         ["carddrop.boss_group"] = "Boss reward: {0} rare",
-        ["carddrop.boss_short"] = "Boss",
         ["carddrop.extra_groups_note"] = "Extra groups from Prayer Wheel, White Star, and The Hunt are excluded;\nthey can change later odds.",
         ["carddrop.unavailable"] = "Probability unavailable",
 
@@ -486,10 +481,6 @@ public static class L
         ["potion.regular"] = "普通战斗掉落",
         ["potion.elite"] = "精英战掉落",
 
-        // 顶栏紧凑标签
-        ["odds.regular_short"] = "普通",
-        ["odds.elite_short"] = "精英",
-
         // Card drop odds (§3.17)
         ["carddrop.title"] = "下一组基础卡牌奖励",
         ["carddrop.subtitle_3"] = "本组 3 张，不含额外奖励组",
@@ -499,7 +490,6 @@ public static class L
         ["carddrop.col_regular"] = "普通战斗",
         ["carddrop.col_elite"] = "精英战斗",
         ["carddrop.boss_group"] = "Boss奖励：{0} 张稀有",
-        ["carddrop.boss_short"] = "Boss",
         ["carddrop.extra_groups_note"] = "转经轮、白星、狩猎的奖励组不计入本组；\n它们可能改变后续偏移。",
         ["carddrop.unavailable"] = "概率不可用",
 

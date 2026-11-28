@@ -27,6 +27,9 @@ public partial class CardDropOddsIndicator : Control
     private const float NameColumnWidth = 92f;
     private const float ValueColumnWidth = 68f;
     private const float IconSize = 52f;
+    private const float SummaryTextWidth = 190f;
+    private const float RowWidth = IconSize + 6f + SummaryTextWidth;
+    private const int SummaryFontSize = 20;
     private const int CompactContentSeparation = 1;
 
     // These two values are private inside CardRarityOdds. Keep the copies
@@ -35,8 +38,7 @@ public partial class CardDropOddsIndicator : Control
     private const double MaxRareOffset = 0.4;
 
     private InfoModPanel? _hoverPanel;
-    private Label _regularSummary = null!;
-    private Label _eliteSummary = null!;
+    private Label _summaryLabel = null!;
     private float _currentOffset = -0.05f;
 
     // STS2 base rates come from CardRarityOdds, because the Scarcity
@@ -48,7 +50,8 @@ public partial class CardDropOddsIndicator : Control
         {
             Name = "StatsTheSpireCardDropOdds",
             MouseFilter = MouseFilterEnum.Stop,
-            CustomMinimumSize = new Vector2(0, 56),
+            CustomMinimumSize = new Vector2(RowWidth, 56),
+            SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
         };
         node.BuildUi();
         return node;
@@ -58,6 +61,8 @@ public partial class CardDropOddsIndicator : Control
     {
         var hbox = new HBoxContainer();
         hbox.AddThemeConstantOverride("separation", 6);
+        hbox.CustomMinimumSize = new Vector2(RowWidth, 56);
+        hbox.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         hbox.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         hbox.MouseFilter = MouseFilterEnum.Ignore;
         AddChild(hbox);
@@ -90,18 +95,9 @@ public partial class CardDropOddsIndicator : Control
         }
         hbox.AddChild(iconNode);
 
-        var summaryBox = new VBoxContainer();
-        summaryBox.AddThemeConstantOverride("separation", 0);
-        summaryBox.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        summaryBox.MouseFilter = MouseFilterEnum.Ignore;
-        hbox.AddChild(summaryBox);
-
-        _regularSummary = CreateSummaryLabel();
-        _eliteSummary = CreateSummaryLabel();
-        _regularSummary.Text = $"{L.Get("odds.regular_short")} —";
-        _eliteSummary.Text = $"{L.Get("odds.elite_short")} —";
-        summaryBox.AddChild(_regularSummary);
-        summaryBox.AddChild(_eliteSummary);
+        _summaryLabel = CreateSummaryLabel();
+        _summaryLabel.Text = "— / —";
+        hbox.AddChild(_summaryLabel);
 
         MouseEntered += ShowHoverPanel;
         MouseExited += HideHoverPanel;
@@ -109,8 +105,11 @@ public partial class CardDropOddsIndicator : Control
 
     private static Label CreateSummaryLabel()
     {
-        var label = new Label();
-        label.AddThemeFontSizeOverride("font_size", 12);
+        var label = new Label
+        {
+            CustomMinimumSize = new Vector2(SummaryTextWidth, 0),
+        };
+        label.AddThemeFontSizeOverride("font_size", SummaryFontSize);
         label.AddThemeColorOverride("font_color", CreamColor);
         label.VerticalAlignment = VerticalAlignment.Center;
         label.HorizontalAlignment = HorizontalAlignment.Left;
@@ -150,12 +149,10 @@ public partial class CardDropOddsIndicator : Control
             var roomType = ResolveRoomType(state);
             if (roomType == RoomType.Boss)
             {
-                _regularSummary.Text = $"{L.Get("carddrop.boss_short")} 100.0%";
-                _eliteSummary.Visible = false;
+                _summaryLabel.Text = "100%";
                 return;
             }
 
-            _eliteSummary.Visible = true;
             var odds = BuildOdds();
             if (odds.Regular == null || odds.Elite == null)
             {
@@ -163,10 +160,8 @@ public partial class CardDropOddsIndicator : Control
                 return;
             }
 
-            _regularSummary.Text =
-                $"{L.Get("odds.regular_short")} {FormatPercent(odds.Regular.AtLeastOneRare)}";
-            _eliteSummary.Text =
-                $"{L.Get("odds.elite_short")} {FormatPercent(odds.Elite.AtLeastOneRare)}";
+            _summaryLabel.Text =
+                $"{FormatCompactPercent(odds.Regular.AtLeastOneRare)} / {FormatCompactPercent(odds.Elite.AtLeastOneRare)}";
         }
         catch
         {
@@ -176,9 +171,7 @@ public partial class CardDropOddsIndicator : Control
 
     private void SetSummaryPending()
     {
-        _regularSummary.Text = $"{L.Get("odds.regular_short")} —";
-        _eliteSummary.Text = $"{L.Get("odds.elite_short")} —";
-        _eliteSummary.Visible = true;
+        _summaryLabel.Text = "— / —";
     }
 
     private void ShowHoverPanel()
@@ -495,6 +488,14 @@ public partial class CardDropOddsIndicator : Control
 
     private static string FormatPercent(double value)
         => (value * 100.0).ToString("F1") + "%";
+
+    private static string FormatCompactPercent(double value)
+    {
+        string text = (value * 100.0).ToString("F1");
+        if (text.EndsWith(".0", StringComparison.Ordinal))
+            text = text[..^2];
+        return text + "%";
+    }
 
     private void HideHoverPanel()
     {

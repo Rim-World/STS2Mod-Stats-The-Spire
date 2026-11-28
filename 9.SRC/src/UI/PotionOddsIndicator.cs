@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using CommunityStats.Config;
 using CommunityStats.Util;
@@ -14,9 +15,11 @@ public partial class PotionOddsIndicator : Control
     private static readonly Color GoldColor = new("#EFC851");
     private static readonly Color CreamColor = new("#FFF6E2");
     private const float IconSize = 52f;
+    private const float SummaryTextWidth = 190f;
+    private const float RowWidth = IconSize + 6f + SummaryTextWidth;
+    private const int SummaryFontSize = 20;
 
-    private Label _regularLabel = null!;
-    private Label _eliteLabel = null!;
+    private Label _summaryLabel = null!;
     private InfoModPanel? _hoverPanel;
     private float _currentOdds;
     private bool _forced;
@@ -27,7 +30,8 @@ public partial class PotionOddsIndicator : Control
         {
             Name = "StatsTheSpirePotionOdds",
             MouseFilter = MouseFilterEnum.Stop,
-            CustomMinimumSize = new Vector2(0, 56),
+            CustomMinimumSize = new Vector2(RowWidth, 56),
+            SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
         };
         node.BuildUi();
         return node;
@@ -37,6 +41,8 @@ public partial class PotionOddsIndicator : Control
     {
         var hbox = new HBoxContainer();
         hbox.AddThemeConstantOverride("separation", 6);
+        hbox.CustomMinimumSize = new Vector2(RowWidth, 56);
+        hbox.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         hbox.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         hbox.MouseFilter = MouseFilterEnum.Ignore;
         AddChild(hbox);
@@ -68,18 +74,9 @@ public partial class PotionOddsIndicator : Control
         }
         hbox.AddChild(iconNode);
 
-        var summaryBox = new VBoxContainer();
-        summaryBox.AddThemeConstantOverride("separation", 0);
-        summaryBox.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        summaryBox.MouseFilter = MouseFilterEnum.Ignore;
-        hbox.AddChild(summaryBox);
-
-        _regularLabel = CreateSummaryLabel();
-        _eliteLabel = CreateSummaryLabel();
-        _regularLabel.Text = $"{L.Get("odds.regular_short")} —";
-        _eliteLabel.Text = $"{L.Get("odds.elite_short")} —";
-        summaryBox.AddChild(_regularLabel);
-        summaryBox.AddChild(_eliteLabel);
+        _summaryLabel = CreateSummaryLabel();
+        _summaryLabel.Text = "— / —";
+        hbox.AddChild(_summaryLabel);
 
         MouseEntered += ShowHoverPanel;
         MouseExited += HideHoverPanel;
@@ -87,8 +84,11 @@ public partial class PotionOddsIndicator : Control
 
     private static Label CreateSummaryLabel()
     {
-        var label = new Label();
-        label.AddThemeFontSizeOverride("font_size", 12);
+        var label = new Label
+        {
+            CustomMinimumSize = new Vector2(SummaryTextWidth, 0),
+        };
+        label.AddThemeFontSizeOverride("font_size", SummaryFontSize);
         label.AddThemeColorOverride("font_color", CreamColor);
         label.VerticalAlignment = VerticalAlignment.Center;
         label.HorizontalAlignment = HorizontalAlignment.Left;
@@ -127,12 +127,20 @@ public partial class PotionOddsIndicator : Control
         _forced = forced;
         float regularOdds = forced ? 1f : Mathf.Clamp(currentValue, 0f, 1f);
         float eliteOdds = forced ? 1f : Mathf.Clamp(currentValue + 0.125f, 0f, 1f);
-        _regularLabel.Text = $"{L.Get("odds.regular_short")} {FormatPercent(regularOdds)}";
-        _eliteLabel.Text = $"{L.Get("odds.elite_short")} {FormatPercent(eliteOdds)}";
+        _summaryLabel.Text =
+            $"{FormatCompactPercent(regularOdds)} / {FormatCompactPercent(eliteOdds)}";
     }
 
     private static string FormatPercent(float value)
         => (value * 100f).ToString("F1") + "%";
+
+    private static string FormatCompactPercent(float value)
+    {
+        string text = (value * 100f).ToString("F1");
+        if (text.EndsWith(".0", StringComparison.Ordinal))
+            text = text[..^2];
+        return text + "%";
+    }
 
     private void ShowHoverPanel()
     {
