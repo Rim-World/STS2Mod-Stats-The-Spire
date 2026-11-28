@@ -1,0 +1,65 @@
+run=1795888038_1
+oracle_files=32 mod_files=31
+floor status                   damage          block   upg        plays        draws  untracked  ctxless  encounter
+    2 PASS                62/62          18/18         0    17/17        4/4              0     1997  SLIMES_WEAK
+    3 PASS                53/53          16/16         0    12/12        4/4              0     1997  NIBBITS_WEAK
+    4 PASS                42/42           8/8          0    14/14        2/2              0     1997  SHRINKER_BEETLE_WEAK
+    6 PASS                84/84          19/19         0    23/23        7/7              0     2994  SLIMES_NORMAL
+    7 PASS                92/92          17/17         0    16/16        4/4              8     1997  NIBBITS_NORMAL
+    9 PASS                99/99           8/8          0    17/17        3/3              0     1997  OVERGROWTH_CRAWLERS
+   11 PASS                78/78          18/18         0    18/18        2/2              3     1997  FLYCONID_NORMAL
+   12 PASS                64/64          20/20         0    14/14        3/3              0     1997  VINE_SHAMBLER_NORMAL
+   13 PASS               132/132          0/0          0    13/13        3/3              0     1997  BYGONE_EFFIGY_ELITE
+   14 PASS                70/70          10/10         0    18/18        2/2              0     1997  CUBEX_CONSTRUCT_NORMAL
+   17 PASS               267/267         19/19         0    23/23       10/10             5     1997  THE_KIN_BOSS
+   19 PASS                84/84          19/19         0    14/14        4/4              9     1997  THIEVING_HOPPER_WEAK
+   20 PASS               129/129          6/6          0    13/13        8/8              0     1997  TUNNELER_WEAK
+   21 PASS               112/112         33/33         0    31/31       11/11             2     2994  EXOSKELETONS_NORMAL
+   22 PASS               175/175         10/10         0    18/18        9/9              0     1997  LOUSE_PROGENITOR_NORMAL
+   23 PASS               150/150         28/28         0    26/26       10/10             0     1997  THE_OBSCURA_NORMAL
+   25 PASS               184/184         63/63         0    18/18       11/11            17     1997  INFESTED_PRISMS_ELITE
+   27 PASS               131/131         21/21         3    27/27       20/20             1     1997  MYTES_NORMAL
+   29 PASS               124/124         24/24         2    17/17        6/6             10     1997  SPINY_TOAD_NORMAL
+   30 PASS               198/198         16/16         0    22/22        8/8              2      999  SLUMBERING_BEETLE_NORMAL
+   31 PASS               165/165         38/38         3    20/20        5/5              9     1997  ENTOMANCER_ELITE
+   33 PASS               341/341          6/6          0    20/20        6/6              0     1997  THE_INSATIABLE_BOSS
+   35 PASS               172/172         11/11         0    17/17        6/6              0     1997  DEVOTED_SCULPTOR_WEAK
+   36 PASS               107/107          8/8          0    22/22        5/5              0      999  SCROLLS_OF_BITING_WEAK
+   37 PASS               158/158         40/40         0    30/30       12/12            15     1997  GLOBE_HEAD_NORMAL
+   38 SKIP_EMPTY           0/0            0/0          0     0/0         0/0              0        0  BATTLEWORN_DUMMY_EVENT_V1_ENCOUNTER
+   39 DIFF               281/281         20/20         0    18/18       10/8              6     1997  SLIMED_BERSERKER_NORMAL
+   43 PASS               303/303         60/60         0    36/36        9/9             13     2994  KNIGHTS_ELITE
+   45 PASS               247/247         35/35         0    26/26       12/12             8     1997  OWL_MAGISTRATE_NORMAL
+   46 PASS               320/320         42/42         0    20/20        7/7             33     1997  MECHA_KNIGHT_ELITE
+   48 PASS               630/630         46/46         0    14/14        7/7              0        0  QUEEN_BOSS
+   49 PASS                 3/3            0/0          0     0/0         2/2              0        0  AEONGLASS_BOSS
+  floor 4 card-level diffs=2; auto-played cards roll up to their root source
+  floor 6 card-level diffs=2; auto-played cards roll up to their root source
+  floor 7 card-level diffs=2; auto-played cards roll up to their root source
+  floor 9 card-level diffs=2; auto-played cards roll up to their root source
+  floor 11 card-level diffs=2; auto-played cards roll up to their root source
+  floor 14 card-level diffs=3; auto-played cards roll up to their root source
+  floor 17 card-level diffs=5; auto-played cards roll up to their root source
+  floor 20 card-level diffs=2; auto-played cards roll up to their root source
+  floor 21 card-level diffs=3; auto-played cards roll up to their root source
+  floor 22 card-level diffs=4; auto-played cards roll up to their root source
+  floor 23 card-level diffs=5; auto-played cards roll up to their root source
+  floor 25 card-level diffs=2; auto-played cards roll up to their root source
+  floor 27 card-level diffs=2; auto-played cards roll up to their root source
+  floor 29 card-level diffs=2; auto-played cards roll up to their root source
+  floor 30 card-level diffs=6; auto-played cards roll up to their root source
+  floor 31 card-level diffs=4; auto-played cards roll up to their root source
+  floor 33 card-level diffs=4; auto-played cards roll up to their root source
+  floor 35 card-level diffs=6; auto-played cards roll up to their root source
+  floor 36 card-level diffs=6; auto-played cards roll up to their root source
+  floor 37 card-level diffs=6; auto-played cards roll up to their root source
+  floor 39 card-level diffs=7; auto-played cards roll up to their root source
+  floor 43 card-level diffs=4; auto-played cards roll up to their root source
+  floor 45 card-level diffs=5; auto-played cards roll up to their root source
+  floor 46 card-level diffs=5; auto-played cards roll up to their root source
+  floor 48 card-level diffs=2; auto-played cards roll up to their root source
+
+summary: pass=30 skip=1 nonpass=1 total=32
+untracked_block=141 oracle_contextless_block_gained=58908
+  floor 39: DIFF SLIMED_BERSERKER_NORMAL
+  floor 38: SKIP_EMPTY BATTLEWORN_DUMMY_EVENT_V1_ENCOUNTER reason=next_combat

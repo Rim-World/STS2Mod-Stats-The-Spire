@@ -2,6 +2,23 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.13.3] - 2026-11-29
+
+### Fixed
+- `ClarityPower.ModifyHandDraw` now records each turn's +1 hand draw to the `CLARITY` potion source. Before this fix, the immediate potion draw was recorded but the following two turns' bonus draws were missing.
+
+### Added
+- Test-only `CombatOracleProbe` for v0.111.1 and the matching comparison script. The probe records `CombatHistory`, damage-given events, block-gain attribution context, invincible-target state, and `AutoPlayedCount`.
+- The comparison separates consumed block (`EffectiveBlock + ModifierBlock`) from `UpgradeBlock`, checks per-floor play and draw totals, and reports `UNTRACKED` block against contextless block gains. A no-source event combat is `SKIP_EMPTY`, not a missing ordinary combat.
+
+### Verification
+- v0.111.1 seed 1 full AutoSlay: 3 acts, 49 map points, 32 oracle records, 31 mod combat files; 31 PASS, 1 SKIP_EMPTY, 0 DIFF.
+- Totals match exactly: damage 5057, consumed block 679, plays 594, draws 212.
+- Floor 39 draw count changed from 8/10 on 1.13.2 to 10/10 on 1.13.3. `CLARITY` records 3 draws (one immediate, two later hand draws).
+- Floor 38 `BATTLEWORN_DUMMY_EVENT_V1_ENCOUNTER` has no source and no mod file; the oracle keeps 5 entries with `reason=next_combat`.
+- v0.111.1 and v0.114.0 Release builds: 0 errors, 7 existing nullable warnings; both DLLs share SHA-256 `af819e13959cc5bf4b5daabb25cdf4ee74db5d4fd620e9198bc73dca77f2b3d1`.
+- Test probes and the AutoSlay gate were removed from the game; only the 1.13.3 main mod remains installed.
+
 ## [1.13.2] - 2026-11-29
 
 ### Fixed

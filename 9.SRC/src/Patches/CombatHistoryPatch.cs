@@ -2818,6 +2818,22 @@ public static class HandDrawBonusPatch
         });
     }
 
+    [HarmonyPatch(typeof(ClarityPower), nameof(ClarityPower.ModifyHandDraw))]
+    [HarmonyPostfix]
+    public static void AfterClarityDraw(decimal __result, ClarityPower __instance,
+        Player player, decimal count)
+    {
+        Safe.Run(() =>
+        {
+            if (player != __instance.Owner.Player) return;
+            int extra = (int)(__result - count);
+            if (extra <= 0) return;
+            var source = ContributionMap.Instance.GetPowerSource(__instance.Id.Entry);
+            if (source != null)
+                ContributionMap.Instance.RecordHandDrawBonus(source.SourceId, source.SourceType, extra);
+        });
+    }
+
     // Start the actual hand-draw window after hand draw modifiers complete.
     // Bonuses are consumed by OnCardDrawn(true) for cards beyond the base 5.
     [HarmonyPatch(typeof(Hook), nameof(Hook.AfterModifyingHandDraw))]
