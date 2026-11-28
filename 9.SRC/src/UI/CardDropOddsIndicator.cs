@@ -21,12 +21,13 @@ namespace CommunityStats.UI;
 public partial class CardDropOddsIndicator : Control
 {
     private static readonly Color GoldColor = new("#EFC851");
-    private static readonly Color AquaColor = new(0.16f, 0.92f, 0.75f);
     private static readonly Color CreamColor = new("#FFF6E2");
 
     private static readonly Color HeaderColor = new(0.62f, 0.62f, 0.72f);
-    private const float NameColumnWidth = 100f;
-    private const float ValueColumnWidth = 82f;
+    private const float NameColumnWidth = 92f;
+    private const float ValueColumnWidth = 68f;
+    private const float IconSize = 52f;
+    private const int CompactContentSeparation = 1;
 
     // These two values are private inside CardRarityOdds. Keep the copies
     // together here; the pure calculator receives them as arguments.
@@ -34,6 +35,8 @@ public partial class CardDropOddsIndicator : Control
     private const double MaxRareOffset = 0.4;
 
     private InfoModPanel? _hoverPanel;
+    private Label _regularSummary = null!;
+    private Label _eliteSummary = null!;
     private float _currentOffset = -0.05f;
 
     // STS2 base rates come from CardRarityOdds, because the Scarcity
@@ -45,7 +48,7 @@ public partial class CardDropOddsIndicator : Control
         {
             Name = "StatsTheSpireCardDropOdds",
             MouseFilter = MouseFilterEnum.Stop,
-            CustomMinimumSize = new Vector2(72, 72),
+            CustomMinimumSize = new Vector2(0, 56),
         };
         node.BuildUi();
         return node;
@@ -53,22 +56,23 @@ public partial class CardDropOddsIndicator : Control
 
     private void BuildUi()
     {
-        var vbox = new VBoxContainer();
-        vbox.AddThemeConstantOverride("separation", 0);
-        vbox.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-        AddChild(vbox);
+        var hbox = new HBoxContainer();
+        hbox.AddThemeConstantOverride("separation", 6);
+        hbox.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        hbox.MouseFilter = MouseFilterEnum.Ignore;
+        AddChild(hbox);
 
-        // Native reward-screen "add a card" icon.
+        // Native reward-screen rare (gold) card icon.
         Control iconNode;
         var icon = LoadNativeTexture(
-            "ui/reward_screen/reward_icon_card.png",
-            "ui/reward_screen/reward_icon_card.tres");
+            "ui/reward_screen/reward_icon_rare.png",
+            "ui/reward_screen/reward_icon_rare.tres");
         if (icon != null)
         {
             iconNode = new TextureRect
             {
                 Texture = icon,
-                CustomMinimumSize = new Vector2(62, 62),
+                CustomMinimumSize = new Vector2(IconSize, IconSize),
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
                 SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
@@ -78,15 +82,40 @@ public partial class CardDropOddsIndicator : Control
         else
         {
             var lbl = new Label { Text = "🃏" };
-            lbl.AddThemeFontSizeOverride("font_size", 28);
+            lbl.AddThemeFontSizeOverride("font_size", 24);
             lbl.AddThemeColorOverride("font_color", GoldColor);
             lbl.HorizontalAlignment = HorizontalAlignment.Center;
+            lbl.CustomMinimumSize = new Vector2(IconSize, IconSize);
             iconNode = lbl;
         }
-        vbox.AddChild(iconNode);
+        hbox.AddChild(iconNode);
+
+        var summaryBox = new VBoxContainer();
+        summaryBox.AddThemeConstantOverride("separation", 0);
+        summaryBox.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        summaryBox.MouseFilter = MouseFilterEnum.Ignore;
+        hbox.AddChild(summaryBox);
+
+        _regularSummary = CreateSummaryLabel();
+        _eliteSummary = CreateSummaryLabel();
+        _regularSummary.Text = $"{L.Get("odds.regular_short")} —";
+        _eliteSummary.Text = $"{L.Get("odds.elite_short")} —";
+        summaryBox.AddChild(_regularSummary);
+        summaryBox.AddChild(_eliteSummary);
 
         MouseEntered += ShowHoverPanel;
         MouseExited += HideHoverPanel;
+    }
+
+    private static Label CreateSummaryLabel()
+    {
+        var label = new Label();
+        label.AddThemeFontSizeOverride("font_size", 12);
+        label.AddThemeColorOverride("font_color", CreamColor);
+        label.VerticalAlignment = VerticalAlignment.Center;
+        label.HorizontalAlignment = HorizontalAlignment.Left;
+        label.MouseFilter = MouseFilterEnum.Ignore;
+        return label;
     }
 
     private static Texture2D? LoadNativeTexture(params string[] candidates)
@@ -110,6 +139,46 @@ public partial class CardDropOddsIndicator : Control
     public void UpdateOffset(float offset)
     {
         _currentOffset = offset;
+        RefreshSummary();
+    }
+
+    private void RefreshSummary()
+    {
+        try
+        {
+            var state = RunContextInfo.CurrentState;
+            var roomType = ResolveRoomType(state);
+            if (roomType == RoomType.Boss)
+            {
+                _regularSummary.Text = $"{L.Get("carddrop.boss_short")} 100.0%";
+                _eliteSummary.Visible = false;
+                return;
+            }
+
+            _eliteSummary.Visible = true;
+            var odds = BuildOdds();
+            if (odds.Regular == null || odds.Elite == null)
+            {
+                SetSummaryPending();
+                return;
+            }
+
+            _regularSummary.Text =
+                $"{L.Get("odds.regular_short")} {FormatPercent(odds.Regular.AtLeastOneRare)}";
+            _eliteSummary.Text =
+                $"{L.Get("odds.elite_short")} {FormatPercent(odds.Elite.AtLeastOneRare)}";
+        }
+        catch
+        {
+            SetSummaryPending();
+        }
+    }
+
+    private void SetSummaryPending()
+    {
+        _regularSummary.Text = $"{L.Get("odds.regular_short")} —";
+        _eliteSummary.Text = $"{L.Get("odds.elite_short")} —";
+        _eliteSummary.Visible = true;
     }
 
     private void ShowHoverPanel()
@@ -150,7 +219,60 @@ public partial class CardDropOddsIndicator : Control
         }
     }
 
+    private readonly record struct CardDropSnapshot(
+        RoomType? RoomType,
+        int GroupSize,
+        CardRewardGroupOddsResult? Regular,
+        CardRewardGroupOddsResult? Elite);
+
     private void BuildHoverPanel()
+    {
+        var odds = BuildOdds();
+        _hoverPanel = InfoModPanel.Create(
+            L.Get("carddrop.title"),
+            L.Get(odds.GroupSize == 4 ? "carddrop.subtitle_4" : "carddrop.subtitle_3"),
+            CompactContentSeparation);
+        _hoverPanel.AddSeparator();
+
+        // Boss rewards use the fixed boss table. The fourth card from
+        // LastingCandy also uses the boss table, so every card stays rare.
+        if (odds.RoomType == RoomType.Boss)
+        {
+            _hoverPanel.AddRow(
+                string.Format(L.Get("carddrop.boss_group"), odds.GroupSize),
+                "100.0%", GoldColor, GoldColor);
+            AddExtraGroupsNote();
+            AttachHoverPanel();
+            return;
+        }
+
+        if (odds.Regular == null || odds.Elite == null)
+            throw new InvalidOperationException("Card reward odds unavailable.");
+
+        var regular = odds.Regular;
+        var elite = odds.Elite;
+
+        AddHeaderRow();
+        for (int rareCount = 0; rareCount <= odds.GroupSize; rareCount++)
+        {
+            var color = rareCount == 0 ? CreamColor : GoldColor;
+            AddTableRow(
+                string.Format(L.Get("carddrop.rare_count"), rareCount),
+                regular.RareCountProbabilities[rareCount],
+                elite.RareCountProbabilities[rareCount],
+                color);
+        }
+        AddTableRow(
+            L.Get("carddrop.at_least_one"),
+            regular.AtLeastOneRare,
+            elite.AtLeastOneRare,
+            GoldColor);
+
+        AddExtraGroupsNote();
+        AttachHoverPanel();
+    }
+
+    private CardDropSnapshot BuildOdds()
     {
         var state = RunContextInfo.CurrentState;
         var player = RunContextInfo.GetLocalPlayer(state);
@@ -159,22 +281,8 @@ public partial class CardDropOddsIndicator : Control
         bool bigGameHunterElite = roomType == RoomType.Elite && hasBigGameHunter;
         int groupSize = ResolveGroupSize(player, requireRarePower: bigGameHunterElite);
 
-        _hoverPanel = InfoModPanel.Create(
-            L.Get("carddrop.title"),
-            L.Get(groupSize == 4 ? "carddrop.subtitle_4" : "carddrop.subtitle_3"));
-        _hoverPanel.AddSeparator();
-
-        // Boss rewards use the fixed boss table. The fourth card from
-        // LastingCandy also uses the boss table, so every card stays rare.
         if (roomType == RoomType.Boss)
-        {
-            _hoverPanel.AddRow(
-                string.Format(L.Get("carddrop.boss_group"), groupSize),
-                "100.0%", GoldColor, GoldColor);
-            AddExtraGroupsNote();
-            AttachHoverPanel();
-            return;
-        }
+            return new CardDropSnapshot(roomType, groupSize, null, null);
 
         double regularRareBase = CardRarityOdds.RegularRareOdds;
         double regularUncommonBase = CardRarityOdds.regularUncommonOdds;
@@ -206,24 +314,7 @@ public partial class CardDropOddsIndicator : Control
                 eliteProfiles, _currentOffset, allowed, RareOffsetReset, MaxRareOffset);
         }
 
-        AddHeaderRow();
-        for (int rareCount = 0; rareCount <= groupSize; rareCount++)
-        {
-            var color = rareCount == 0 ? CreamColor : GoldColor;
-            AddTableRow(
-                string.Format(L.Get("carddrop.rare_count"), rareCount),
-                regular.RareCountProbabilities[rareCount],
-                elite.RareCountProbabilities[rareCount],
-                color);
-        }
-        AddTableRow(
-            L.Get("carddrop.at_least_one"),
-            regular.AtLeastOneRare,
-            elite.AtLeastOneRare,
-            GoldColor);
-
-        AddExtraGroupsNote();
-        AttachHoverPanel();
+        return new CardDropSnapshot(roomType, groupSize, regular, elite);
     }
 
     private static List<CardRewardRollProfile> BuildOffsetProfiles(
@@ -335,7 +426,7 @@ public partial class CardDropOddsIndicator : Control
 
     private void AddExtraGroupsNote()
     {
-        _hoverPanel!.AddLabel(L.Get("carddrop.extra_groups_note"), HeaderColor, 11);
+        _hoverPanel!.AddWrappedLabel(L.Get("carddrop.extra_groups_note"), HeaderColor, 11, 240f);
     }
 
     private void AttachHoverPanel()
@@ -348,7 +439,7 @@ public partial class CardDropOddsIndicator : Control
     private void AddHeaderRow()
     {
         var hbox = new HBoxContainer();
-        hbox.AddThemeConstantOverride("separation", 12);
+        hbox.AddThemeConstantOverride("separation", 8);
 
         var spacer = new Label { Text = "" };
         spacer.AddThemeFontSizeOverride("font_size", 12);
@@ -376,7 +467,7 @@ public partial class CardDropOddsIndicator : Control
     private void AddTableRow(string label, double regular, double elite, Color color)
     {
         var hbox = new HBoxContainer();
-        hbox.AddThemeConstantOverride("separation", 12);
+        hbox.AddThemeConstantOverride("separation", 8);
 
         var name = new Label { Text = label };
         name.AddThemeFontSizeOverride("font_size", 12);

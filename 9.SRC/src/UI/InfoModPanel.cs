@@ -39,7 +39,7 @@ public class InfoModPanel : PanelContainer
     /// <summary>
     /// Create a new InfoMod-style panel with title and optional subtitle.
     /// </summary>
-    public static InfoModPanel Create(string title, string? subtitle = null)
+    public static InfoModPanel Create(string title, string? subtitle = null, int contentSeparation = 4)
     {
         var panel = new InfoModPanel();
         panel.Name = "InfoModPanel";
@@ -66,7 +66,7 @@ public class InfoModPanel : PanelContainer
         // VBox for content
         var vbox = new VBoxContainer();
         vbox.Name = "Content";
-        vbox.AddThemeConstantOverride("separation", 4);
+        vbox.AddThemeConstantOverride("separation", contentSeparation);
         panel.AddChild(vbox);
         panel.Content = vbox;
 
@@ -123,6 +123,22 @@ public class InfoModPanel : PanelContainer
         hbox.AddChild(val);
 
         Content.AddChild(hbox);
+    }
+
+    /// <summary>
+    /// Add a single label row that wraps at the panel width.
+    /// </summary>
+    public void AddWrappedLabel(string text, Color? color = null, int fontSize = ContentSize, float minWidth = 240f)
+    {
+        var lbl = new Label
+        {
+            Text = text,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            CustomMinimumSize = new Vector2(minWidth, 0),
+        };
+        lbl.AddThemeFontSizeOverride("font_size", fontSize);
+        lbl.AddThemeColorOverride("font_color", color ?? Cream);
+        Content.AddChild(lbl);
     }
 
     /// <summary>

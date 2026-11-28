@@ -2,6 +2,25 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.14.0] - 2026-11-29
+
+### Added
+- The card-drop indicator now uses the native rare (gold) card reward icon and shows two labels: normal-combat and elite-combat chance to see at least one rare card.
+- The potion indicator now shows normal-combat and elite-combat drop odds next to the icon. The elite value uses the game's `+12.5%` bonus; forced potion rewards show `100.0%` for both rows.
+- The card hover panel now has a compact layout: name column 92, value columns 68, column gap 8, and content separation 1. The extra-group note wraps instead of widening the panel.
+
+### Changed
+- `InfoModPanel.Create` accepts an optional content separation. `AddWrappedLabel` provides wrapped note text.
+- `CombatUiOverlayPatch.TryAttachDeferred` shows the indicators before refreshing their labels, so the first visible frame no longer shows `—`.
+
+### Verification
+- `OddsSummaryProbe` PASS: icon path `reward_icon_rare`; card summary `普通 0.5%` / `精英 18.3%`; potion `普通 0.0%` / `精英 2.5%`; forced `100.0%` / `100.0%`; panel separation 1; note wraps; panel 268×203.
+- 2560×1440 rendered screenshots: `odds-card-panel.png` and `odds-potion-panel.png`.
+- v0.111.1 and v0.114.0 Release builds: 0 errors, 7 existing nullable warnings; DLL 576,512 bytes; SHA-256 `9db641825a2611c7286091eb5bf1314e0157923cea1737cf8b664c665186b51b`; both hashes equal.
+- Installed to `mods/sts2_statsthespire_local`; `v1.14.0 initializing`, settings page and `Ctrl+F8` registered; installed DLL hash matches the output package; test probe removed.
+- No probability formula changed. Card odds still read `CardRarityOdds` (including A7+ Scarcity); potion odds still read `PotionRewardOdds.CurrentValue` with the elite bonus. The game has no potion ascension drop-rate branch.
+- User in-game visual check is not confirmed.
+
 ## [1.13.3] - 2026-11-29
 
 ### Fixed

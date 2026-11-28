@@ -140,7 +140,12 @@ public static class L
         ["settings.filter_section"] = "Ascension / Win Rate Filters",
         ["settings.close_to_apply"] = "Changes apply when you close this panel.",
         ["potion.subtitle"] = "Current drop odds",
+        ["potion.regular"] = "Regular combat drop",
         ["potion.elite"] = "Elite combat drop",
+
+        // Compact top-bar labels
+        ["odds.regular_short"] = "Normal",
+        ["odds.elite_short"] = "Elite",
 
         // Card drop odds (§3.17)
         ["carddrop.title"] = "Next Base Card Reward",
@@ -151,7 +156,8 @@ public static class L
         ["carddrop.col_regular"] = "Regular",
         ["carddrop.col_elite"] = "Elite",
         ["carddrop.boss_group"] = "Boss reward: {0} rare",
-        ["carddrop.extra_groups_note"] = "Extra groups from Prayer Wheel, White Star, and The Hunt are excluded; they can change later odds.",
+        ["carddrop.boss_short"] = "Boss",
+        ["carddrop.extra_groups_note"] = "Extra groups from Prayer Wheel, White Star, and The Hunt are excluded;\nthey can change later odds.",
         ["carddrop.unavailable"] = "Probability unavailable",
 
         // Shop prices (§3.16)
@@ -477,7 +483,12 @@ public static class L
         ["settings.filter_section"] = "进阶 / 胜率 筛选",
         ["settings.close_to_apply"] = "关闭此面板时自动应用更改。",
         ["potion.subtitle"] = "当前掉落概率",
+        ["potion.regular"] = "普通战斗掉落",
         ["potion.elite"] = "精英战掉落",
+
+        // 顶栏紧凑标签
+        ["odds.regular_short"] = "普通",
+        ["odds.elite_short"] = "精英",
 
         // Card drop odds (§3.17)
         ["carddrop.title"] = "下一组基础卡牌奖励",
@@ -488,7 +499,8 @@ public static class L
         ["carddrop.col_regular"] = "普通战斗",
         ["carddrop.col_elite"] = "精英战斗",
         ["carddrop.boss_group"] = "Boss奖励：{0} 张稀有",
-        ["carddrop.extra_groups_note"] = "转经轮、白星、狩猎的奖励组不计入本组；它们可能改变后续偏移。",
+        ["carddrop.boss_short"] = "Boss",
+        ["carddrop.extra_groups_note"] = "转经轮、白星、狩猎的奖励组不计入本组；\n它们可能改变后续偏移。",
         ["carddrop.unavailable"] = "概率不可用",
 
         // Shop prices (§3.16)

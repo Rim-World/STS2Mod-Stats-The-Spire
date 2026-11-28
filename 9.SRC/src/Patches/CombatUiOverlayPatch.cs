@@ -105,8 +105,8 @@ public static class CombatUiOverlayPatch
         {
             var runState = RunManager.Instance?.DebugOnlyGetState();
             var player = RunContextInfo.GetLocalPlayer(runState);
-            if (player != null) RefreshValuesFromPlayer(player);
             ShowAll();
+            if (player != null) RefreshValuesFromPlayer(player);
             return;
         }
         if (_attachRetriesLeft-- <= 0) return;
