@@ -142,6 +142,7 @@ public static class L
         ["potion.subtitle"] = "Current drop odds",
         ["potion.regular"] = "Regular combat drop",
         ["potion.elite"] = "Elite combat drop",
+        ["potion.pity_note"] = "Base 40%. A potion roll lowers the next chance by 10 points; a miss raises it by 10.\nElite rooms add 12.5 points. Ascension does not change potion odds. There is no reset.",
 
         // Card drop odds (§3.17)
         ["carddrop.title"] = "Next Base Card Reward",
@@ -480,6 +481,7 @@ public static class L
         ["potion.subtitle"] = "当前掉落概率",
         ["potion.regular"] = "普通战斗掉落",
         ["potion.elite"] = "精英战掉落",
+        ["potion.pity_note"] = "基础概率 40%。掉出药水后下次 -10 个百分点；未掉出则 +10。\n精英战额外 +12.5 个百分点。进阶难度不改变药水概率；没有重置机制。",
 
         // Card drop odds (§3.17)
         ["carddrop.title"] = "下一组基础卡牌奖励",

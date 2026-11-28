@@ -15,9 +15,10 @@ public partial class PotionOddsIndicator : Control
     private static readonly Color GoldColor = new("#EFC851");
     private static readonly Color CreamColor = new("#FFF6E2");
     private const float IconSize = 52f;
-    private const float SummaryTextWidth = 190f;
+    private const float SummaryTextWidth = 144f;
     private const float RowWidth = IconSize + 6f + SummaryTextWidth;
     private const int SummaryFontSize = 20;
+    private static readonly Color HeaderColor = new(0.62f, 0.62f, 0.72f);
 
     private Label _summaryLabel = null!;
     private InfoModPanel? _hoverPanel;
@@ -121,6 +122,9 @@ public partial class PotionOddsIndicator : Control
 
     public void UpdateOdds(float currentValue, bool forced = false)
     {
+        // PotionRewardOdds starts at 0.4. Roll subtracts 0.1 on a potion
+        // and adds 0.1 on a miss; it never resets to 0.4. Elite rooms add
+        // eliteBonus * 0.5 = 0.125. Ascension has no potion-odds branch.
         // Keep the raw value. A negative pity value is meaningful: the game
         // does not clamp it, and an elite bonus can bring it above zero.
         _currentOdds = currentValue;
@@ -156,6 +160,7 @@ public partial class PotionOddsIndicator : Control
         float eliteOdds = _forced ? 1f : Mathf.Clamp(_currentOdds + 0.125f, 0f, 1f);
         _hoverPanel.AddRow(L.Get("potion.regular"), FormatPercent(regularOdds));
         _hoverPanel.AddRow(L.Get("potion.elite"), FormatPercent(eliteOdds));
+        _hoverPanel.AddWrappedLabel(L.Get("potion.pity_note"), HeaderColor, 11, 240f);
 
         AddChild(_hoverPanel);
         _hoverPanel.ZIndex = 500;

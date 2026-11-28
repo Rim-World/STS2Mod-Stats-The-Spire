@@ -180,8 +180,9 @@ public static class CombatUiOverlayPatch
 
         if (builtPotion || builtCardDrop || !_positioned)
         {
-            EnsureSpacer(hostHbox, "StatsTheSpireSpacerA", 18);
-            EnsureSpacer(hostHbox, "StatsTheSpireSpacerB", 18);
+            EnsureSpacer(hostHbox, "StatsTheSpireSpacerStart", 24);
+            EnsureSpacer(hostHbox, "StatsTheSpireSpacerA", 6);
+            EnsureSpacer(hostHbox, "StatsTheSpireSpacerB", 12);
             PinToLeftOfMap(hostHbox, mapBtn);
             HookChildOrderSignal(hostHbox);
             _positioned = true;
@@ -191,7 +192,7 @@ public static class CombatUiOverlayPatch
     }
 
     /// <summary>
-    /// Position <c>[potion][spacerA][cardDrop][spacerB][Map]…</c>. Callable
+    /// Position <c>[spacerStart][potion][spacerA][cardDrop][spacerB][Map]…</c>. Callable
     /// both at first attach and from the <c>ChildOrderChanged</c> handler
     /// when the game has reshuffled us elsewhere.
     /// </summary>
@@ -211,12 +212,14 @@ public static class CombatUiOverlayPatch
             if (mapIdx <= 0) return;
             var spacerB = hostHbox.GetNodeOrNull<Control>("StatsTheSpireSpacerB");
             var spacerA = hostHbox.GetNodeOrNull<Control>("StatsTheSpireSpacerA");
+            var spacerStart = hostHbox.GetNodeOrNull<Control>("StatsTheSpireSpacerStart");
             // Order matters: MoveChild shifts the other children, so insert
             // back-to-front relative to the final visual order.
             if (IsChildOf(hostHbox, spacerB)) hostHbox.MoveChild(spacerB, mapIdx);
             hostHbox.MoveChild(_cardDrop!, mapIdx);
             if (IsChildOf(hostHbox, spacerA)) hostHbox.MoveChild(spacerA, mapIdx);
             hostHbox.MoveChild(_potion!, mapIdx);
+            if (IsChildOf(hostHbox, spacerStart)) hostHbox.MoveChild(spacerStart, mapIdx);
         }
         catch { }
         finally { _pinning = false; }
@@ -259,11 +262,13 @@ public static class CombatUiOverlayPatch
             if (mapBtn == null || !Godot.GodotObject.IsInstanceValid(mapBtn)) return;
             var hostHbox = mapBtn.GetParent();
             if (hostHbox == null || !Godot.GodotObject.IsInstanceValid(hostHbox)) return;
-            // Skip if our nodes are already in the first four positions —
+            // Skip if our five nodes are already in the first five positions —
             // avoids a MoveChild storm when the game inserts a transient
             // sibling (e.g. a tween proxy).
-            if (IsAlive(ref _potion) && _potion!.GetIndex() == 0
-                && IsAlive(ref _cardDrop) && _cardDrop!.GetIndex() == 2) return;
+            var spacerStart = hostHbox.GetNodeOrNull<Control>("StatsTheSpireSpacerStart");
+            if (IsAlive(ref _potion) && _potion!.GetIndex() == 1
+                && IsAlive(ref _cardDrop) && _cardDrop!.GetIndex() == 3
+                && spacerStart != null && spacerStart.GetIndex() == 0) return;
             PinToLeftOfMap(hostHbox, mapBtn);
         });
     }
@@ -271,7 +276,11 @@ public static class CombatUiOverlayPatch
     private static void EnsureSpacer(Node hostHbox, string name, float widthPx)
     {
         var existing = hostHbox.GetNodeOrNull<Control>(name);
-        if (existing != null && Godot.GodotObject.IsInstanceValid(existing)) return;
+        if (existing != null && Godot.GodotObject.IsInstanceValid(existing))
+        {
+            existing.CustomMinimumSize = new Vector2(widthPx, 0);
+            return;
+        }
         var spacer = new Control
         {
             Name = name,

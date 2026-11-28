@@ -27,7 +27,7 @@ public partial class CardDropOddsIndicator : Control
     private const float NameColumnWidth = 92f;
     private const float ValueColumnWidth = 68f;
     private const float IconSize = 52f;
-    private const float SummaryTextWidth = 190f;
+    private const float SummaryTextWidth = 144f;
     private const float RowWidth = IconSize + 6f + SummaryTextWidth;
     private const int SummaryFontSize = 20;
     private const int CompactContentSeparation = 1;

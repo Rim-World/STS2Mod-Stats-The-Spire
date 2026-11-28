@@ -2,6 +2,22 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.14.2] - 2026-11-29
+
+### Changed
+- The top-bar indicators now use a 144-unit text column and a 202-unit row. The two indicators are 6 units apart; the group has a 24-unit leading spacer and a 12-unit spacer before the map button.
+- The smaller fixed width moves the indicator group right and removes the large blank area measured in 1.14.1.
+- The potion hover panel now explains the game's pity rule: base 40%; a potion roll lowers the next chance by 10 points; a miss raises it by 10; elite rooms add 12.5 points; ascension does not change potion odds; there is no reset.
+
+### Verification
+- `OddsSummaryProbe` 1.14.2 PASS: card `0.5% / 18.3%`; potion `0% / 2.5%`; forced `100% / 100%`; both indicators 202×56 with 20 px text; label widths 121 and 93; maximum tested width 133; HBox check `cardX=30, potionX=238`.
+- 2560×1440 screenshots: `odds-topbar-layout.png`, `odds-card-panel.png`, `odds-potion-panel.png`; windowed probe exit 0.
+- v0.111.1 and v0.114.0 Release builds: 0 errors, 7 existing nullable warnings; DLL 577,536 bytes; SHA-256 `0402ef55f480e9272e78cb75f821438c98d858f26506d0fc0e7247f66fc97434`; both hashes equal.
+- User in-game visual check is not confirmed.
+
+### Notes
+- Source check of `PotionRewardOdds`: base `0.4`, win `-0.1`, miss `+0.1`, elite `+0.125`; no reset branch. The 40% start and 30% after a potion are correct.
+
 ## [1.14.1] - 2026-11-29
 
 ### Fixed
