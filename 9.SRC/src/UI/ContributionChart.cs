@@ -43,8 +43,13 @@ public partial class ContributionChart : VBoxContainer
 
     private const int MaxBarsPerSection = 10;
     private const float BarHeight = 22f;
-    // Shrunk from 540 → 380 to fit the narrower 570-wide panel.
-    private const float MaxBarWidth = 380f;
+    // Row columns are shared by every source type. The bar expands to the
+    // remaining width; the fallback is used only before the first layout pass.
+    private const float IndentWidth = 18f;
+    private const float NameWidth = 110f;
+    private const float PlayCountWidth = 60f;
+    private const float ValueWidth = 96f;
+    private const float MaxBarWidth = 340f;
     private const int BarCornerRadius = 4;
     private static int _rowCounter; // alternating background rows
 
@@ -359,7 +364,7 @@ public partial class ContributionChart : VBoxContainer
             var toggle = new Button
             {
                 Text = isCollapsed ? "▶" : "▼",
-                CustomMinimumSize = new Vector2(18, BarHeight),
+                CustomMinimumSize = new Vector2(IndentWidth, BarHeight),
                 Flat = true
             };
             toggle.AddThemeFontSizeOverride("font_size", 10);
@@ -375,10 +380,12 @@ public partial class ContributionChart : VBoxContainer
             };
             row.AddChild(toggle);
         }
-        else if (!isSub)
+        else
         {
-            // Spacer so columns align
-            row.AddChild(new Control { CustomMinimumSize = new Vector2(18, BarHeight) });
+            // Spacer for sub-rows, cost rows, and parents without children.
+            // Every row needs the same indent column so the bar starts at the
+            // same X position regardless of its source type.
+            row.AddChild(new Control { CustomMinimumSize = new Vector2(IndentWidth, BarHeight) });
         }
 
         // Source name
@@ -413,7 +420,8 @@ public partial class ContributionChart : VBoxContainer
         var nameLabel = new Label
         {
             Text = $"{prefix}{displayName}",
-            CustomMinimumSize = new Vector2(indentLike ? 100 : 110, BarHeight)
+            CustomMinimumSize = new Vector2(NameWidth, BarHeight),
+            ClipText = true
         };
         nameLabel.AddThemeColorOverride("font_color",
             rowMode == RowMode.NegativePetWasted ? PetWasteBarColor :
@@ -438,7 +446,8 @@ public partial class ContributionChart : VBoxContainer
             var playLabel = new Label
             {
                 Text = playText,
-                CustomMinimumSize = new Vector2(accum.AutoPlayedCount > 0 ? 56 : 30, BarHeight)
+                CustomMinimumSize = new Vector2(PlayCountWidth, BarHeight),
+                ClipText = true
             };
             playLabel.AddThemeColorOverride("font_color", PlayCountColor);
             playLabel.AddThemeFontSizeOverride("font_size", accum.AutoPlayedCount > 0 ? 9 : 11);
@@ -446,11 +455,17 @@ public partial class ContributionChart : VBoxContainer
         }
         else
         {
-            row.AddChild(new Control { CustomMinimumSize = new Vector2(30, BarHeight) });
+            row.AddChild(new Control { CustomMinimumSize = new Vector2(PlayCountWidth, BarHeight) });
         }
 
-        // Bar container with a subtle track background so empty bars are visible.
-        var barContainer = new Panel { CustomMinimumSize = new Vector2(MaxBarWidth, BarHeight) };
+        // Bar container expands into the remaining row width. Every row has
+        // the same fixed columns, so the left and right edges match even when
+        // a card has auto-play counts and a relic/potion does not.
+        var barContainer = new Panel
+        {
+            CustomMinimumSize = new Vector2(0, BarHeight),
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        };
         var trackStyle = new StyleBoxFlat
         {
             BgColor = BarTrackColor,
@@ -462,17 +477,32 @@ public partial class ContributionChart : VBoxContainer
         barContainer.AddThemeStyleboxOverride("panel", trackStyle);
         barContainer.MouseFilter = Control.MouseFilterEnum.Ignore;
 
-        if (category == Category.Damage)
-            BuildDamageBar(barContainer, accum, maxVal, isSub);
-        else if (category == Category.Defense)
-            BuildDefenseBar(barContainer, accum, maxVal, isSub, rowMode);
-        else if (category == Category.Stars)
-            BuildStarBar(barContainer, accum, value, maxVal, isSub);
-        else if (category == Category.Healing)
-            BuildHealBar(barContainer, accum, value, maxVal, isSub);
-        else
-            BuildSimpleBar(barContainer, accum, value, maxVal, isSub);
+        void RenderBar(float width)
+        {
+            if (!IsInstanceValid(barContainer)) return;
+            foreach (Node child in barContainer.GetChildren())
+            {
+                barContainer.RemoveChild(child);
+                child.QueueFree();
+            }
 
+            float barWidth = width > 1f ? width : MaxBarWidth;
+            if (category == Category.Damage)
+                BuildDamageBar(barContainer, accum, maxVal, isSub, barWidth);
+            else if (category == Category.Defense)
+                BuildDefenseBar(barContainer, accum, maxVal, isSub, barWidth, rowMode);
+            else if (category == Category.Stars)
+                BuildStarBar(barContainer, accum, value, maxVal, isSub, barWidth);
+            else if (category == Category.Healing)
+                BuildHealBar(barContainer, accum, value, maxVal, isSub, barWidth);
+            else
+                BuildSimpleBar(barContainer, accum, value, maxVal, isSub, barWidth);
+        }
+
+        // Draw once with the fallback so a chart that never enters a layout
+        // pass still shows bars. Resized repaints at the real track width.
+        RenderBar(MaxBarWidth);
+        barContainer.Resized += () => RenderBar(barContainer.Size.X);
         row.AddChild(barContainer);
 
         // Value + percentage (PRD AC-15: 1 decimal place)
@@ -488,7 +518,13 @@ public partial class ContributionChart : VBoxContainer
             var pct = totalVal > 0 ? (float)value / totalVal * 100 : 0;
             valText = value < 0 ? $"{value}" : $"{value}  ({pct:F1}%)";
         }
-        var valLabel = new Label { Text = valText };
+        var valLabel = new Label
+        {
+            Text = valText,
+            CustomMinimumSize = new Vector2(ValueWidth, BarHeight),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            ClipText = true
+        };
         var valColor = rowMode == RowMode.NegativePetWasted ? PetWasteBarColor
             : (rowMode == RowMode.NegativeOnly || value < 0) ? SelfDmgBarColor
             : isSub ? new Color(0.5f, 0.5f, 0.6f) : new Color(0.7f, 0.7f, 0.7f);
@@ -507,7 +543,7 @@ public partial class ContributionChart : VBoxContainer
         _ => CardBarColor
     };
 
-    private static void BuildDamageBar(Control container, ContributionAccum accum, int maxVal, bool isSub)
+    private static void BuildDamageBar(Control container, ContributionAccum accum, int maxVal, bool isSub, float barWidth)
     {
         var baseColor = isSub ? SubBarColor : GetSourceColor(accum.SourceType);
         float offset = 0;
@@ -515,7 +551,7 @@ public partial class ContributionChart : VBoxContainer
         // Direct damage
         if (accum.DirectDamage > 0)
         {
-            var w = maxVal > 0 ? (float)accum.DirectDamage / maxVal * MaxBarWidth : 0;
+            var w = maxVal > 0 ? (float)accum.DirectDamage / maxVal * barWidth : 0;
             var bar = CreateBar(w, BarHeight, baseColor);
             bar.Position = new Vector2(offset, 0);
             container.AddChild(bar);
@@ -525,7 +561,7 @@ public partial class ContributionChart : VBoxContainer
         // Attributed damage (poison, vuln bonus, etc.)
         if (accum.AttributedDamage > 0)
         {
-            var w = maxVal > 0 ? (float)accum.AttributedDamage / maxVal * MaxBarWidth : 0;
+            var w = maxVal > 0 ? (float)accum.AttributedDamage / maxVal * barWidth : 0;
             var bar = CreateBar(w, BarHeight, AttrBarColor);
             bar.Position = new Vector2(offset, 0);
             container.AddChild(bar);
@@ -535,7 +571,7 @@ public partial class ContributionChart : VBoxContainer
         // Modifier damage (Strength, etc.)
         if (accum.ModifierDamage > 0)
         {
-            var w = maxVal > 0 ? (float)accum.ModifierDamage / maxVal * MaxBarWidth : 0;
+            var w = maxVal > 0 ? (float)accum.ModifierDamage / maxVal * barWidth : 0;
             var bar = CreateBar(w, BarHeight, ModifierBarColor);
             bar.Position = new Vector2(offset, 0);
             container.AddChild(bar);
@@ -545,7 +581,7 @@ public partial class ContributionChart : VBoxContainer
         // Upgrade damage bonus
         if (accum.UpgradeDamage > 0)
         {
-            var w = maxVal > 0 ? (float)accum.UpgradeDamage / maxVal * MaxBarWidth : 0;
+            var w = maxVal > 0 ? (float)accum.UpgradeDamage / maxVal * barWidth : 0;
             var bar = CreateBar(w, BarHeight, UpgradeBarColor);
             bar.Position = new Vector2(offset, 0);
             container.AddChild(bar);
@@ -555,7 +591,7 @@ public partial class ContributionChart : VBoxContainer
             container.AddChild(CreateBar(0, BarHeight, baseColor));
     }
 
-    private static void BuildDefenseBar(Control container, ContributionAccum accum, int maxVal, bool isSub, RowMode rowMode = RowMode.Normal)
+    private static void BuildDefenseBar(Control container, ContributionAccum accum, int maxVal, bool isSub, float barWidth, RowMode rowMode = RowMode.Normal)
     {
         var baseColor = isSub ? SubBarColor : GetSourceColor(accum.SourceType);
         float offset = 0;
@@ -565,7 +601,7 @@ public partial class ContributionChart : VBoxContainer
         {
             if (accum.SelfDamage > 0)
             {
-                var w = maxVal > 0 ? (float)accum.SelfDamage / maxVal * MaxBarWidth : MaxBarWidth * 0.2f;
+                var w = maxVal > 0 ? (float)accum.SelfDamage / maxVal * barWidth : barWidth * 0.2f;
                 var bar = CreateBar(w, BarHeight, SelfDmgBarColor);
                 bar.Position = new Vector2(0, 0);
                 container.AddChild(bar);
@@ -582,7 +618,7 @@ public partial class ContributionChart : VBoxContainer
         {
             if (accum.PetWasted > 0)
             {
-                var w = maxVal > 0 ? (float)accum.PetWasted / maxVal * MaxBarWidth : MaxBarWidth * 0.2f;
+                var w = maxVal > 0 ? (float)accum.PetWasted / maxVal * barWidth : barWidth * 0.2f;
                 var bar = CreateBar(w, BarHeight, PetWasteBarColor);
                 bar.Position = new Vector2(0, 0);
                 container.AddChild(bar);
@@ -596,7 +632,7 @@ public partial class ContributionChart : VBoxContainer
 
         if (accum.EffectiveBlock > 0)
         {
-            var w = maxVal > 0 ? (float)accum.EffectiveBlock / maxVal * MaxBarWidth : 0;
+            var w = maxVal > 0 ? (float)accum.EffectiveBlock / maxVal * barWidth : 0;
             var bar = CreateBar(w, BarHeight, baseColor);
             bar.Position = new Vector2(offset, 0);
             container.AddChild(bar);
@@ -605,7 +641,7 @@ public partial class ContributionChart : VBoxContainer
 
         if (accum.PetAbsorbed > 0)
         {
-            var w = maxVal > 0 ? (float)accum.PetAbsorbed / maxVal * MaxBarWidth : 0;
+            var w = maxVal > 0 ? (float)accum.PetAbsorbed / maxVal * barWidth : 0;
             var bar = CreateBar(w, BarHeight, PetBarColor);
             bar.Position = new Vector2(offset, 0);
             container.AddChild(bar);
@@ -614,7 +650,7 @@ public partial class ContributionChart : VBoxContainer
 
         if (accum.ModifierBlock > 0)
         {
-            var w = maxVal > 0 ? (float)accum.ModifierBlock / maxVal * MaxBarWidth : 0;
+            var w = maxVal > 0 ? (float)accum.ModifierBlock / maxVal * barWidth : 0;
             var bar = CreateBar(w, BarHeight, ModifierBarColor);
             bar.Position = new Vector2(offset, 0);
             container.AddChild(bar);
@@ -623,7 +659,7 @@ public partial class ContributionChart : VBoxContainer
 
         if (accum.MitigatedByDebuff > 0)
         {
-            var w = maxVal > 0 ? (float)accum.MitigatedByDebuff / maxVal * MaxBarWidth : 0;
+            var w = maxVal > 0 ? (float)accum.MitigatedByDebuff / maxVal * barWidth : 0;
             var bar = CreateBar(w, BarHeight, MitigateBarColor);
             bar.Position = new Vector2(offset, 0);
             container.AddChild(bar);
@@ -632,7 +668,7 @@ public partial class ContributionChart : VBoxContainer
 
         if (accum.MitigatedByBuff > 0)
         {
-            var w = maxVal > 0 ? (float)accum.MitigatedByBuff / maxVal * MaxBarWidth : 0;
+            var w = maxVal > 0 ? (float)accum.MitigatedByBuff / maxVal * barWidth : 0;
             var bar = CreateBar(w, BarHeight, AttrBarColor);
             bar.Position = new Vector2(offset, 0);
             container.AddChild(bar);
@@ -641,7 +677,7 @@ public partial class ContributionChart : VBoxContainer
 
         if (accum.MitigatedByStrReduction > 0)
         {
-            var w = maxVal > 0 ? (float)accum.MitigatedByStrReduction / maxVal * MaxBarWidth : 0;
+            var w = maxVal > 0 ? (float)accum.MitigatedByStrReduction / maxVal * barWidth : 0;
             var bar = CreateBar(w, BarHeight, StrReduceBarColor);
             bar.Position = new Vector2(offset, 0);
             container.AddChild(bar);
@@ -653,7 +689,7 @@ public partial class ContributionChart : VBoxContainer
         // NegativeOnly row that follows carries the self-damage visual.
         if (rowMode == RowMode.Normal && accum.SelfDamage > 0)
         {
-            var w = maxVal > 0 ? (float)accum.SelfDamage / maxVal * MaxBarWidth : MaxBarWidth * 0.2f;
+            var w = maxVal > 0 ? (float)accum.SelfDamage / maxVal * barWidth : barWidth * 0.2f;
             var bar = CreateBar(w, BarHeight, SelfDmgBarColor);
             bar.Position = new Vector2(offset, 0);
             container.AddChild(bar);
@@ -663,25 +699,25 @@ public partial class ContributionChart : VBoxContainer
             container.AddChild(CreateBar(0, BarHeight, baseColor));
     }
 
-    private static void BuildStarBar(Control container, ContributionAccum accum, int value, int maxVal, bool isSub)
+    private static void BuildStarBar(Control container, ContributionAccum accum, int value, int maxVal, bool isSub, float barWidth)
     {
-        var barWidth = maxVal > 0 ? (float)value / maxVal * MaxBarWidth : 0;
+        var barLength = maxVal > 0 ? (float)value / maxVal * barWidth : 0;
         var color = isSub ? SubBarColor : StarBarColor;
-        container.AddChild(CreateBar(barWidth, BarHeight, color));
+        container.AddChild(CreateBar(barLength, BarHeight, color));
     }
 
-    private static void BuildHealBar(Control container, ContributionAccum accum, int value, int maxVal, bool isSub)
+    private static void BuildHealBar(Control container, ContributionAccum accum, int value, int maxVal, bool isSub, float barWidth)
     {
-        var barWidth = maxVal > 0 ? (float)value / maxVal * MaxBarWidth : 0;
+        var barLength = maxVal > 0 ? (float)value / maxVal * barWidth : 0;
         var color = isSub ? SubBarColor : HealBarColor;
-        container.AddChild(CreateBar(barWidth, BarHeight, color));
+        container.AddChild(CreateBar(barLength, BarHeight, color));
     }
 
-    private static void BuildSimpleBar(Control container, ContributionAccum accum, int value, int maxVal, bool isSub)
+    private static void BuildSimpleBar(Control container, ContributionAccum accum, int value, int maxVal, bool isSub, float barWidth)
     {
-        var barWidth = maxVal > 0 ? (float)value / maxVal * MaxBarWidth : 0;
+        var barLength = maxVal > 0 ? (float)value / maxVal * barWidth : 0;
         var color = isSub ? SubBarColor : GetSourceColor(accum.SourceType);
-        container.AddChild(CreateBar(barWidth, BarHeight, color));
+        container.AddChild(CreateBar(barLength, BarHeight, color));
     }
 
     private static Control CreateBar(float width, float height, Color color)

@@ -2,6 +2,20 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.13.2] - 2026-11-29
+
+### Fixed
+- Contribution chart rows now share fixed indent, name, play-count, and value columns. Cards, relics, potions, sub-entries, and cost rows start and end their bars at the same X position.
+- The bar track expands to the remaining panel width and repaints after resize, instead of using one fixed 380 px width for every source type.
+- The value/percentage column is fixed-width and right-aligned, so rows with different numbers no longer shift the right edge.
+- Sub-entry and cost rows now use the same 18 px indent column as ordinary rows; auto-play cards no longer get a wider play-count column than relics and potions.
+
+### Verification
+- `ChartAlignProbe` builds a card/relic/potion dataset with manual and auto plays, a sub-entry, and a self-damage cost row. At widths 480, 660, and 760 it reports 29 rows with identical bar left/width/right and value left/width/right; `RESULT PASS fail=0`.
+- v0.111.1: main mod `v1.13.2 initializing`, settings page registered, `Ctrl+F8` registered, 755 bound entries/422 distinct targets; clean install load completed.
+- v0.111.1 and v0.114.0 Release builds: 0 errors, 7 existing nullable warnings; both DLLs share SHA-256 `7289a7a1e70434583b5d4dfc4830ce3e8ab112132e4cbb4b5327eb417104d86e`.
+- v0.114.0 and manual UI visual checks remain unverified.
+
 ## [1.13.1] - 2026-11-28
 
 ### Changed
