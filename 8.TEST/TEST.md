@@ -19,8 +19,11 @@
 | `prefs-after-load.sha` | 2026-11-30 00:03 | 否 | 1 | 无头加载后的用户偏好哈希；与安装前相同 | 是 |
 | `check-release.log` | 2026-11-30 00:10 | 否 | 1 | 1.15.2 发布门禁；12/12 PASS | 是 |
 | `check-defaults-final.log` | 2026-11-30 00:10 | 否 | 1 | 最终静态检查与偏好逐字段比对；10/10 PASS | 是 |
-| `CombatOracleProbe/` | 2026-11-30 01:09 | 否 | 302 | 1.15.2 v0.114.0 事件流探针源码、`HandDrawPhase` 补丁、工程与构建产物 | 是 |
-| `AutoSlayGate/` | 2026-11-30 01:10 | 否 | 81 | v0.114.0 AutoSlay 测试门源码、清单与构建产物 | 是 |
+| `CombatOracleProbe/` | 2026-11-30 01:09 | 否 | 352 | 1.15.2 事件流探针源码、`HandDrawPhase` 补丁、工程与构建产物；含 v0.114.0 与 v0.111.1 构建 | 是 |
+| `AutoSlayGate/` | 2026-11-30 01:10 | 否 | 94 | AutoSlay 测试门源码、清单与 v0.114.0/v0.111.1 构建产物 | 是 |
+| `CombatOracleProbe/manifest-v111.json` | 2026-11-30 01:48 | 否 | 1 | v0.111.1 Oracle 探针清单；`min_game_version=0.111.1` | 是 |
+| `build-gate-v111.log` | 2026-11-30 01:48 | 否 | 1 | v0.111.1 AutoSlay 测试门构建；0 错误、0 警告 | 是 |
+| `build-oracle-v111.log` | 2026-11-30 01:48 | 否 | 1 | v0.111.1 Oracle 探针构建；0 错误、0 警告 | 是 |
 | `compare_combat_oracle.py` | 2026-11-30 01:20 | 否 | 15 | 事件流与 Mod 战斗比对器；支持按 `HandDrawPhase` 汇总，旧数据回退按回合 | 是 |
 | `oracle-probe-build-v2.log` | 2026-11-30 01:19 | 否 | 1 | 首次 `HandDrawPhase` 构建失败；静态字段访问错误 | 是 |
 | `oracle-probe-build-v2b.log` | 2026-11-30 01:20 | 否 | 1 | 最终 Oracle 探针构建；0 错误、0 警告 | 是 |
@@ -32,10 +35,16 @@
 | `oracle-compare-v111-regression.txt` | 2026-11-30 01:25 | 否 | 7 | v0.111.1 旧数据回归；31 PASS、1 SKIP、0 DIFF | 是 |
 | `oracle-v114-stdout.log` | 2026-11-30 01:25 | 否 | 873 | v0.114.0 第一次完整 AutoSlay；退出码 0 | 是 |
 | `oracle-v114-game.log` | 2026-11-30 01:25 | 否 | 144 | 第一次跑局游戏日志 | 是 |
+| `oracle-v111-stdout.log` | 2026-11-30 01:58 | 否 | 820 | v0.111.1 1.15.2 完整 AutoSlay；退出码 0；49 层；29 场 Mod、30 场 Oracle | 是 |
+| `oracle-v111-game.log` | 2026-11-30 01:58 | 否 | 139 | 同一 v0.111.1 跑局的游戏日志 | 是 |
+| `oracle-compare-v111-1152.txt` | 2026-11-30 02:00 | 否 | 5 | v0.111.1 逐场比对；29 PASS、1 SKIP_EMPTY、0 DIFF；总量 4720/709/473/165 一致 | 是 |
+| `oracle-compare-v111-1152.json` | 2026-11-30 02:00 | 否 | 53 | 同一比对的 JSON 明细 | 是 |
 
 说明：覆盖安装 1.15.2 时只替换 DLL、manifest 与随包 `settings.cfg`，用户偏好哈希在安装前后和加载后均未变化。随后按用户明确要求重置 `mod_prefs.json`；重置前备份在 `TMP/1.15.2/mod_prefs-before-reset.json`。`8.TEST/**/*.log` 由 `.gitignore` 排除，保留本地证据。
 
 说明：1.15.2 的 v0.114.0 Oracle 使用 `CombatOracleProbe/` 与 `AutoSlayGate/`；第一次跑局 20 DIFF 证明 Oracle 按回合合并额外手牌，第二次按 `HandDrawPhase` 复跑 28/28 PASS。测试 Mod 已移出游戏 `mods`。
+
+说明：v0.111.1 使用同一探针源码按 v0.111.1 的 `sts2.dll` 重新构建；`manifest-v111.json` 声明 `min_game_version=0.111.1`。第 39 层空来源事件战斗按设计 `SKIP_EMPTY`。测试 Mod 已移出游戏 `mods`；`settings.save` 与 `mod_prefs.json` 哈希在测试前后不变。
 
 ## 1.15.1
 

@@ -1,0 +1,55 @@
+run=1795974611_71401
+oracle_files=30 mod_files=29
+floor status                   damage          block   upg        plays        draws  untracked  ctxless  encounter
+    2 PASS                57/57          15/15         0    16/16        2/2              6     2994  CORPSE_SLUGS_WEAK
+    4 PASS                42/42           6/6          0    10/10        2/2              0      999  SLUDGE_SPINNER_WEAK
+    5 PASS                46/46          14/14         0    13/13        2/2              2     1997  TOADPOLES_WEAK
+    6 PASS                92/92          11/11         0    17/17        4/4              1     1997  CULTISTS_NORMAL
+    7 PASS                67/67          14/14         0    14/14        2/2              0     1997  HAUNTED_SHIP_NORMAL
+    9 PASS                90/90           9/9          0    12/12        2/2              6     1997  LIVING_FOG_NORMAL
+   11 PASS               121/121         26/26         0    15/15        2/2              6     1997  PHANTASMAL_GARDENERS_ELITE
+   13 PASS                86/86           7/7          0    11/11        2/2              0     1997  SEAPUNK_NORMAL
+   14 PASS                55/55           6/6          0    10/10        2/2              0      999  FOSSIL_STALKER_NORMAL
+   15 PASS                81/81          12/12         0    20/20        4/4              2     2994  GREMLIN_MERC_NORMAL
+   17 PASS               250/250         28/28         0    22/22        4/4              4     3990  WATERFALL_GIANT_BOSS
+   19 PASS                84/84           9/9          0    16/16        6/6              0     1997  THIEVING_HOPPER_WEAK
+   20 PASS                83/83           3/3          0    17/17        6/6              0     1997  EXOSKELETONS_WEAK
+   21 PASS               198/198         16/16         0    16/16        6/6              6     1997  SLUMBERING_BEETLE_NORMAL
+   22 PASS               111/111         20/20         0    15/15        8/8              2     1997  EXOSKELETONS_NORMAL
+   23 PASS               121/121         25/25         0    16/16        8/8             20     1997  SPINY_TOAD_NORMAL
+   25 PASS               165/165         15/15         0    19/19        9/9              7     1997  ENTOMANCER_ELITE
+   28 PASS               184/184         42/42         0    19/19        9/9              2     1997  INFESTED_PRISMS_ELITE
+   31 PASS               150/150         60/60         0    22/22        8/8             24     1997  DECIMILLIPEDE_ELITE
+   33 PASS               527/527         54/54         0    24/24        8/8             37     1997  KAISER_CRAB_BOSS
+   35 PASS               179/179         47/47         0    15/15        6/6             17     1997  TURRET_OPERATOR_WEAK
+   36 PASS               109/109         38/38         0    19/19        8/8             12     1997  SCROLLS_OF_BITING_WEAK
+   38 PASS               241/241         31/31         0    16/16        8/8             11     1997  FROG_KNIGHT_NORMAL
+   39 SKIP_EMPTY           0/0            0/0          0     0/0         0/0              0        0  BATTLEWORN_DUMMY_EVENT_V2_ENCOUNTER
+   40 PASS               320/320         42/42         0    22/22        7/7             15     1997  MECHA_KNIGHT_ELITE
+   42 PASS               281/281         12/12         0    24/24       13/13             0     1997  SLIMED_BERSERKER_NORMAL
+   44 PASS               254/254         59/59         0    15/15        6/6             26     1997  SOUL_NEXUS_ELITE
+   46 PASS               158/158         38/38         0    19/19       11/11             0     1997  GLOBE_HEAD_NORMAL
+   48 PASS               568/568         50/50         0    19/19        8/8             26     1997  AEONGLASS_BOSS
+   49 PASS                 0/0            0/0          0     0/0         2/2              0        0  TEST_SUBJECT_BOSS
+  floor 6 card-level diffs=2; auto-played cards roll up to their root source
+  floor 15 card-level diffs=4; auto-played cards roll up to their root source
+  floor 19 card-level diffs=2; auto-played cards roll up to their root source
+  floor 20 card-level diffs=3; auto-played cards roll up to their root source
+  floor 21 card-level diffs=2; auto-played cards roll up to their root source
+  floor 23 card-level diffs=2; auto-played cards roll up to their root source
+  floor 25 card-level diffs=2; auto-played cards roll up to their root source
+  floor 28 card-level diffs=2; auto-played cards roll up to their root source
+  floor 31 card-level diffs=3; auto-played cards roll up to their root source
+  floor 33 card-level diffs=3; auto-played cards roll up to their root source
+  floor 35 card-level diffs=2; auto-played cards roll up to their root source
+  floor 36 card-level diffs=5; auto-played cards roll up to their root source
+  floor 38 card-level diffs=2; auto-played cards roll up to their root source
+  floor 40 card-level diffs=3; auto-played cards roll up to their root source
+  floor 42 card-level diffs=5; auto-played cards roll up to their root source
+  floor 44 card-level diffs=2; auto-played cards roll up to their root source
+  floor 46 card-level diffs=2; auto-played cards roll up to their root source
+  floor 48 card-level diffs=3; auto-played cards roll up to their root source
+
+summary: pass=29 skip=1 nonpass=0 total=30
+untracked_block=232 oracle_contextless_block_gained=57907
+  floor 39: SKIP_EMPTY BATTLEWORN_DUMMY_EVENT_V2_ENCOUNTER reason=next_combat
