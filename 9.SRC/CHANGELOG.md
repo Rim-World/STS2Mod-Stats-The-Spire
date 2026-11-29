@@ -2,6 +2,19 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.15.1] - 2026-11-29
+
+### Changed
+- The RitsuLib settings description no longer lists the language count or language names. It keeps the feature summary and the game-language follow and restart notes.
+- The contribution panel auto-open toggle remains default-on for new profiles. The current user's `mod_prefs.json` is migrated to `true` at install time; other fields are unchanged.
+
+### Verification
+- 13 `settings.page_description` entries checked: no `12`, no semicolon language list, expected language-specific tail present.
+- `FeatureToggles.ContributionPanel` default checked as `true`.
+- v0.111.1 and v0.114.0 Release builds: 0 errors, 7 existing nullable warnings; both DLLs are 807,936 bytes and share SHA-256 `0a544a5130fba8282d2e65b95944dc731484aa35df73117cec941974e951fe9e`.
+- Installed build loads as `v1.15.1 initializing`; 827 bound entries and 459 distinct targets; `Ctrl+F8` registered. The process was forced to end after 75 seconds, exit 124.
+- Release gate: `passes=12 failures=0`; `version-ok 1.15.1`.
+
 ## [1.15.0] - 2026-11-29
 
 ### Added

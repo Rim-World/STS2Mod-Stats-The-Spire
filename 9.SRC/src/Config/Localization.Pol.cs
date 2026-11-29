@@ -31,7 +31,7 @@ public static partial class L
         ["melody.Ki"] = "Ki",
         ["melody.rest"] = "♪",
         ["settings.title"] = "Stats the Spire — Ustawienia",
-        ["settings.page_description"] = "Skala interfejsu, przełączniki funkcji, skrót panelu wkładu oraz czyszczenie danych starszych niż 90 dni. Język jest zgodny z grą i obsługuje 12 języków interfejsu: angielski; chiński uproszczony i tradycyjny; japoński; koreański; niemiecki; francuski; włoski; hiszpański; portugalski brazylijski; rosyjski; polski; indonezyjski. Po zmianie języka uruchom grę ponownie.",
+        ["settings.page_description"] = "Skala interfejsu, przełączniki funkcji, skrót panelu wkładu oraz czyszczenie danych starszych niż 90 dni. Język jest zgodny z grą. Po zmianie języka uruchom grę ponownie.",
         ["settings.section_general"] = "Ogólne",
         ["settings.auto_cleanup"] = "Automatycznie usuwaj dane o wkładzie starsze niż 90 dni (zadziała przy następnym uruchomieniu)",
         ["settings.contribution_hotkey"] = "Klawisz panelu wkładu",

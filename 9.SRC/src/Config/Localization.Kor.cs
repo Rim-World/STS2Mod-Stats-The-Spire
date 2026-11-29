@@ -31,7 +31,7 @@ public static partial class L
         ["melody.Ki"] = "키",
         ["melody.rest"] = "♪",
         ["settings.title"] = "Stats the Spire — 설정",
-        ["settings.page_description"] = "인터페이스 크기, 기능 토글, 기여 패널 단축키, 90일 데이터 정리를 설정합니다. 언어는 게임 언어를 따르며 12개 인터페이스 언어를 지원합니다: 영어, 중국어 간체 및 번체, 일본어, 한국어, 독일어, 프랑스어, 이탈리아어, 스페인어, 브라질 포르투갈어, 러시아어, 폴란드어, 인도네시아어. 언어를 변경한 후에는 게임을 다시 시작하세요.",
+        ["settings.page_description"] = "인터페이스 크기, 기능 토글, 기여 패널 단축키, 90일 데이터 정리를 설정합니다. 언어는 게임 언어를 따릅니다. 언어를 변경한 후에는 게임을 다시 시작하세요.",
         ["settings.section_general"] = "일반",
         ["settings.auto_cleanup"] = "90일이 지난 기여 데이터 자동 정리 (다음 실행 시 적용)",
         ["settings.contribution_hotkey"] = "기여 패널 단축키",

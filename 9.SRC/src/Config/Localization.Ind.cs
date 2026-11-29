@@ -31,7 +31,7 @@ public static partial class L
         ["melody.Ki"] = "Ki",
         ["melody.rest"] = "♪",
         ["settings.title"] = "Stats the Spire — Pengaturan",
-        ["settings.page_description"] = "Skala antarmuka, sakelar fitur, pintasan panel kontribusi, dan pembersihan data 90 hari. Bahasa mengikuti game dan mendukung 12 bahasa antarmuka: Inggris; Mandarin Sederhana dan Tradisional; Jepang; Korea; Jerman; Perancis; Italia; Spanyol; Portugis Brasil; Rusia; Polandia; Indonesia. Mulai ulang game setelah mengganti bahasa.",
+        ["settings.page_description"] = "Skala antarmuka, sakelar fitur, pintasan panel kontribusi, dan pembersihan data 90 hari. Bahasa mengikuti game. Mulai ulang game setelah mengganti bahasa.",
         ["settings.section_general"] = "Umum",
         ["settings.auto_cleanup"] = "Bersihkan otomatis data kontribusi yang lebih dari 90 hari (berlaku saat peluncuran berikutnya)",
         ["settings.contribution_hotkey"] = "Pintasan panel kontribusi",

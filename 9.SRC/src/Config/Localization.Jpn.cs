@@ -31,7 +31,7 @@ public static partial class L
         ["melody.Ki"] = "キ",
         ["melody.rest"] = "♪",
         ["settings.title"] = "Stats the Spire — 設定",
-        ["settings.page_description"] = "インターフェースの表示倍率、機能のオン/オフ、貢献パネルのホットキー、90日を超えたデータの自動削除。言語はゲームに追従し、12言語のインターフェースに対応しています：英語、簡体字中国語、繁体字中国語、日本語、韓国語、ドイツ語、フランス語、イタリア語、スペイン語、ブラジルポルトガル語、ロシア語、ポーランド語、インドネシア語。言語を変更した後はゲームを再起動してください。",
+        ["settings.page_description"] = "インターフェースの表示倍率、機能のオン/オフ、貢献パネルのホットキー、90日を超えたデータの自動削除。言語はゲームに追従します。言語を変更した後はゲームを再起動してください。",
         ["settings.section_general"] = "一般",
         ["settings.auto_cleanup"] = "90日を超えた貢献データを自動削除（次回起動時に適用）",
         ["settings.contribution_hotkey"] = "貢献パネルのホットキー",

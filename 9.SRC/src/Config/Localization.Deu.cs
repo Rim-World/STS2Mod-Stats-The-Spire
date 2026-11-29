@@ -31,7 +31,7 @@ public static partial class L
         ["melody.Ki"] = "Ki",
         ["melody.rest"] = "♪",
         ["settings.title"] = "Stats the Spire — Einstellungen",
-        ["settings.page_description"] = "Skalierung der Oberfläche, Funktionsschalter, der Hotkey für das Beitragsfenster und die Bereinigung von Daten, die älter als 90 Tage sind. Die Sprache folgt dem Spiel und unterstützt 12 Oberflächensprachen: Englisch; vereinfachtes und traditionelles Chinesisch; Japanisch; Koreanisch; Deutsch; Französisch; Italienisch; Spanisch; brasilianisches Portugiesisch; Russisch; Polnisch; Indonesisch. Starte das Spiel neu, nachdem du die Sprache geändert hast.",
+        ["settings.page_description"] = "Skalierung der Oberfläche, Funktionsschalter, der Hotkey für das Beitragsfenster und die Bereinigung von Daten, die älter als 90 Tage sind. Die Sprache folgt dem Spiel. Starte das Spiel neu, nachdem du die Sprache geändert hast.",
         ["settings.section_general"] = "Allgemein",
         ["settings.auto_cleanup"] = "Beitragsdaten, die älter als 90 Tage sind, automatisch bereinigen (gilt beim nächsten Start)",
         ["settings.contribution_hotkey"] = "Hotkey für das Beitragsfenster",

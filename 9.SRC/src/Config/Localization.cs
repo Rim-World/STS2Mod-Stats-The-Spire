@@ -160,7 +160,7 @@ public static partial class L
 
         // RitsuLib settings page
         ["settings.title"] = "Stats the Spire — Settings",
-        ["settings.page_description"] = "Interface scale, feature toggles, the contribution-panel hotkey, and 90-day data cleanup. Language follows the game and supports 12 interface languages: English; Simplified and Traditional Chinese; Japanese; Korean; German; French; Italian; Spanish; Brazilian Portuguese; Russian; Polish; Indonesian. Restart the game after changing the language.",
+        ["settings.page_description"] = "Interface scale, feature toggles, the contribution-panel hotkey, and 90-day data cleanup. Language follows the game. Restart the game after changing the language.",
         ["settings.section_general"] = "General",
         ["settings.auto_cleanup"] = "Auto-clean contribution data older than 90 days (applies next launch)",
         ["settings.contribution_hotkey"] = "Contribution panel hotkey",
@@ -559,7 +559,7 @@ public static partial class L
 
         // RitsuLib 设置页
         ["settings.title"] = "Stats the Spire — 设置",
-        ["settings.page_description"] = "界面缩放、功能开关、贡献面板快捷键，以及 90 天数据清理。语言自动跟随游戏，支持 12 种界面语言：英语；简体与繁体中文；日语；韩语；德语；法语；意大利语；西班牙语；巴西葡萄牙语；俄语；波兰语；印尼语。更改游戏语言后请重启游戏。",
+        ["settings.page_description"] = "界面缩放、功能开关、贡献面板快捷键，以及 90 天数据清理。语言自动跟随游戏，更改游戏语言后请重启游戏。",
         ["settings.section_general"] = "通用",
         ["settings.auto_cleanup"] = "自动清理 90 天前的贡献数据（下次启动生效）",
         ["settings.contribution_hotkey"] = "贡献面板快捷键",

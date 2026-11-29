@@ -31,7 +31,7 @@ public static partial class L
         ["melody.Ki"] = "Ki",
         ["melody.rest"] = "♪",
         ["settings.title"] = "Stats the Spire — Impostazioni",
-        ["settings.page_description"] = "Scala dell'interfaccia, attivazione delle funzioni, tasto di scelta rapida del pannello dei contributi e pulizia dei dati dopo 90 giorni. La lingua segue quella del gioco e supporta 12 lingue dell'interfaccia: inglese; cinese semplificato e tradizionale; giapponese; coreano; tedesco; francese; italiano; spagnolo; portoghese brasiliano; russo; polacco; indonesiano. Riavvia il gioco dopo aver cambiato la lingua.",
+        ["settings.page_description"] = "Scala dell'interfaccia, attivazione delle funzioni, tasto di scelta rapida del pannello dei contributi e pulizia dei dati dopo 90 giorni. La lingua segue quella del gioco. Riavvia il gioco dopo aver cambiato la lingua.",
         ["settings.section_general"] = "Generale",
         ["settings.auto_cleanup"] = "Elimina automaticamente i dati dei contributi più vecchi di 90 giorni (si applica al prossimo avvio)",
         ["settings.contribution_hotkey"] = "Tasto di scelta rapida del pannello dei contributi",
