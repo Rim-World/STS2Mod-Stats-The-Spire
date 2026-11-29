@@ -13,7 +13,7 @@
 - v0.111.1 and v0.114.0 Release builds: 0 errors, 7 existing nullable warnings; both DLLs are 807,936 bytes and share SHA-256 `434b3fd83d556827758737398dbba83ff25abbb73c7ea9ac18c097b7d8496d39`.
 - Installed 1.15.2 over 1.15.1 without touching `mod_prefs.json`; the preferences hash stayed unchanged through install and a headless load.
 - Headless load: `v1.15.2 initializing`; 827 bound entries and 459 distinct targets; `Ctrl+F8` registered; 75-second forced end, exit 124.
-- Local reset checked: 10 preference fields exactly equal code defaults.
+- Local reset checked: 12 preference fields exactly equal code defaults.
 - Release gate: `passes=12 failures=0`; `version-ok 1.15.2`.
 
 ## [1.15.1] - 2026-11-29
