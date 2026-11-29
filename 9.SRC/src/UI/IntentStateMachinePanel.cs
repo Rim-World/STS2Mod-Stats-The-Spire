@@ -194,14 +194,14 @@ public static class IntentStateMachinePanel
         {
             phase1Active = true;
             // Group branches by target so multi-slot Wriggler-style conditions
-            // merge into "1号位、3号位初始" rather than repeating.
+            // merge into one localised label rather than repeating.
             var byTarget = new Dictionary<string, List<string>>();
             for (int i = 0; i < startCell.State.Branches.Count; i++)
             {
                 var b = startCell.State.Branches[i];
                 if (string.IsNullOrEmpty(b.TargetStateId)) continue;
                 var hint = MonsterConditionHints.Get(monsterId, i, startCell.State.Branches.Count)
-                    ?? $"条件{i + 1}";
+                    ?? string.Format(Config.L.Get("intent.condition"), i + 1);
                 if (!byTarget.TryGetValue(b.TargetStateId, out var list))
                 {
                     list = new List<string>();
@@ -211,7 +211,7 @@ public static class IntentStateMachinePanel
             }
             foreach (var (targetId, labels) in byTarget)
             {
-                initialLabels[targetId] = string.Join("、", labels) + Config.L.Get("intent.initial");
+                initialLabels[targetId] = string.Join(Config.L.ListSeparator, labels) + Config.L.Get("intent.initial");
             }
         }
 
@@ -1389,7 +1389,7 @@ public static class IntentStateMachinePanel
             string label;
             if (conditional)
             {
-                label = MonsterConditionHints.Get(monsterId, i, branches.Count) ?? "条件";
+                label = MonsterConditionHints.Get(monsterId, i, branches.Count) ?? Config.L.Get("intent.condition_fallback");
             }
             else
             {

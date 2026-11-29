@@ -1,6 +1,6 @@
 # Stats the Spire (Local Edition) — STS2 Data Analysis Mod
 
-**Version**: 1.14.4
+**Version**: 1.15.0
 **For**: Slay the Spire 2 v0.111.1 and v0.114.0. v0.113.1 is retained as historical evidence only and is not a current acceptance target.
 **Dependency**: A complete `STS2-RitsuLib 0.6.16` or newer compatible installation is required; use the compat variant for the running game branch
 **Dependency note**: RitsuLib may send its own telemetry to its author; this mod makes no network requests. Manage telemetry in the RitsuLib settings.
@@ -17,6 +17,10 @@ Stats the Spire (Local Edition) is a pure offline data analysis tool for Slay th
 ---
 
 ## Feature Overview
+
+**Interface Language**
+
+The interface follows the game language and supports 12 interface languages: English; Simplified and Traditional Chinese; Japanese; Korean; German; French; Italian; Spanish; Brazilian Portuguese; Russian; Polish; Indonesian. Turkish, Thai, and Arabic currently use English. Restart the game after changing its language.
 
 ### Infomod — In-Run Information
 
@@ -179,7 +183,7 @@ RitsuLib provides the settings page. Open it from the main menu, run pause, or c
 
 | Setting | Description |
 |--------|-------------|
-| **Language** | Follows the game: Chinese (simplified or traditional) uses the Chinese UI; other languages use the English UI. Restart the game after changing its language. |
+| **Language** | Follows the game and supports 12 interface languages: English; Simplified and Traditional Chinese; Japanese; Korean; German; French; Italian; Spanish; Brazilian Portuguese; Russian; Polish; Indonesian. Turkish, Thai, and Arabic currently use English. Restart the game after changing its language. |
 | **Intent panel scale** | 0.5× to 1.25× |
 | **Feature Toggles** | Enable/disable 8 sub-features |
 | **Contribution panel hotkey** | Default Ctrl+F8; click to record a new shortcut; text input and the developer console suppress it |

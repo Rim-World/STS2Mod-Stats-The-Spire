@@ -177,8 +177,13 @@ public static class NameLookup
     /// </summary>
     private static string MelodyShortName(string tag)
     {
-        if (L.Current == L.Lang.CN)
-            return tag switch { "Wa" => "哇", "Cho" => "啾", "Ki" => "叽", _ => "♪" };
-        return tag switch { "Wa" => "Wah", "Cho" => "Cho", "Ki" => "Ki", _ => "♪" };
+        string key = tag switch
+        {
+            "Wa" => "melody.Wa",
+            "Cho" => "melody.Cho",
+            "Ki" => "melody.Ki",
+            _ => "melody.rest",
+        };
+        return L.Get(key);
     }
 }

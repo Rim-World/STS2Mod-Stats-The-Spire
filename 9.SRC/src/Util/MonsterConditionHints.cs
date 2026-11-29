@@ -10,23 +10,23 @@ namespace CommunityStats.Util;
 /// </summary>
 public static class MonsterConditionHints
 {
-    private static readonly Dictionary<string, (string cn, string en)[]> _table = new()
+    private static readonly Dictionary<string, string[]> _table = new()
     {
-        ["TOADPOLE"] = new[] { ("2号位", "Pos 2"), ("1号位", "Pos 1") },
-        ["EXOSKELETON"] = new[] { ("1号位", "Pos 1"), ("2号位", "Pos 2"), ("3号位", "Pos 3"), ("4号位", "Pos 4") },
-        ["LAGAVULIN_MATRIARCH"] = new[] { ("睡眠中", "Asleep"), ("已苏醒", "Awake") },
-        ["WRIGGLER"] = new[] { ("1号位", "Pos 1"), ("2号位", "Pos 2"), ("3号位", "Pos 3"), ("4号位", "Pos 4") },
-        ["TEST_SUBJECT"] = new[] { ("复活<2次", "Revived <2"), ("复活≥2次", "Revived ≥2") },
-        ["SLUMBERING_BEETLE"] = new[] { ("沉睡中", "Asleep"), ("已苏醒", "Awake") },
-        ["QUEEN"] = new[] { ("组合体存活", "Amalgam alive"), ("组合体已死亡", "Amalgam dead") },
-        ["PHANTASMAL_GARDENER"] = new[] { ("1号位", "Pos 1"), ("2号位", "Pos 2"), ("3号位", "Pos 3"), ("4号位", "Pos 4") },
-        ["OVICOPTER"] = new[] { ("可产蛋", "Can lay egg"), ("无法产蛋", "Cannot lay egg") },
-        ["MYTE"] = new[] { ("1号位", "Pos 1"), ("2号位", "Pos 2") },
-        ["LIVING_SHIELD"] = new[] { ("有友军", "Has ally"), ("无友军", "No ally") },
-        ["KNOWLEDGE_DEMON"] = new[] { ("计数<3", "Count <3"), ("计数≥3", "Count ≥3") },
-        ["FROG_KNIGHT"] = new[] { ("甲虫已充能或HP≥50%", "Beetle charged / HP≥50%"), ("甲虫未充能且HP<50%", "Beetle uncharged & HP<50%") },
-        ["FABRICATOR"] = new[] { ("机器人≤2只", "Bots ≤2"), ("机器人≥3只", "Bots ≥3") },
-        ["BOWLBUG_ROCK"] = new[] { ("失衡", "Unstable"), ("平衡", "Stable") },
+        ["TOADPOLE"] = new[] { "monster.cond.toadpole.pos2", "monster.cond.toadpole.pos1" },
+        ["EXOSKELETON"] = new[] { "monster.cond.exoskeleton.pos1", "monster.cond.exoskeleton.pos2", "monster.cond.exoskeleton.pos3", "monster.cond.exoskeleton.pos4" },
+        ["LAGAVULIN_MATRIARCH"] = new[] { "monster.cond.lagavulin_matriarch.asleep", "monster.cond.lagavulin_matriarch.awake" },
+        ["WRIGGLER"] = new[] { "monster.cond.wriggler.pos1", "monster.cond.wriggler.pos2", "monster.cond.wriggler.pos3", "monster.cond.wriggler.pos4" },
+        ["TEST_SUBJECT"] = new[] { "monster.cond.test_subject.revived_lt2", "monster.cond.test_subject.revived_ge2" },
+        ["SLUMBERING_BEETLE"] = new[] { "monster.cond.slumbering_beetle.asleep", "monster.cond.slumbering_beetle.awake" },
+        ["QUEEN"] = new[] { "monster.cond.queen.amalgam_alive", "monster.cond.queen.amalgam_dead" },
+        ["PHANTASMAL_GARDENER"] = new[] { "monster.cond.phantasmal_gardener.pos1", "monster.cond.phantasmal_gardener.pos2", "monster.cond.phantasmal_gardener.pos3", "monster.cond.phantasmal_gardener.pos4" },
+        ["OVICOPTER"] = new[] { "monster.cond.ovicopter.can_lay", "monster.cond.ovicopter.cannot_lay" },
+        ["MYTE"] = new[] { "monster.cond.myte.pos1", "monster.cond.myte.pos2" },
+        ["LIVING_SHIELD"] = new[] { "monster.cond.living_shield.ally", "monster.cond.living_shield.no_ally" },
+        ["KNOWLEDGE_DEMON"] = new[] { "monster.cond.knowledge_demon.count_lt3", "monster.cond.knowledge_demon.count_ge3" },
+        ["FROG_KNIGHT"] = new[] { "monster.cond.frog_knight.charged", "monster.cond.frog_knight.uncharged" },
+        ["FABRICATOR"] = new[] { "monster.cond.fabricator.bots_le2", "monster.cond.fabricator.bots_ge3" },
+        ["BOWLBUG_ROCK"] = new[] { "monster.cond.bowlbug_rock.unstable", "monster.cond.bowlbug_rock.stable" },
     };
 
     public static string? Get(string? monsterId, int branchIndex, int branchCount = -1)
@@ -39,17 +39,17 @@ public static class MonsterConditionHints
         if (monsterId == "NIBBIT")
         {
             if (branchCount == 1)
-                return L.Current == L.Lang.EN ? "Alone" : "独自一人";
+                return L.Get("monster.cond.nibbit.alone");
             return branchIndex switch
             {
-                0 => L.Current == L.Lang.EN ? "Back" : "背面",
-                1 => L.Current == L.Lang.EN ? "Front" : "正面",
+                0 => L.Get("monster.cond.nibbit.back"),
+                1 => L.Get("monster.cond.nibbit.front"),
                 _ => null,
             };
         }
 
-        if (!_table.TryGetValue(monsterId!, out var arr)) return null;
-        if (branchIndex < 0 || branchIndex >= arr.Length) return null;
-        return L.Current == L.Lang.EN ? arr[branchIndex].en : arr[branchIndex].cn;
+        if (!_table.TryGetValue(monsterId!, out var keys)) return null;
+        if (branchIndex < 0 || branchIndex >= keys.Length) return null;
+        return L.Get(keys[branchIndex]);
     }
 }

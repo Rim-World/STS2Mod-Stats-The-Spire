@@ -1,0 +1,11 @@
+{
+  "id": "sts2_all_languages_probe_1150",
+  "name": "StatsTheSpire All Languages Probe 1.15.0",
+  "author": "test",
+  "description": "Test-only probe for 12 UI language tables, official terms, key/placeholder completeness, and odds panel layout.",
+  "version": "1.15.0",
+  "has_dll": true,
+  "has_pck": false,
+  "affects_gameplay": false,
+  "min_game_version": "0.111.1"
+}

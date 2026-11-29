@@ -217,9 +217,10 @@ public sealed partial class CareerStatsSection : VBoxContainer
         // Round 9 round 49/52: descriptive label on top, right-aligned
         // numeric value on bottom (BBCode [right]...[/right] since the
         // NStatEntry bottom label is a MegaRichTextLabel).
+        string wlText = string.Format(L.Get("value.wl"), wins, losses);
         AddSummaryCard(grid, IconSwords,
             string.Format(L.Get("career.asc_winloss"), ascLabel),
-            $"[right]{wins} W / {losses} L[/right]");
+            $"[right]{wlText}[/right]");
         AddSummaryCard(grid, IconChain,
             string.Format(L.Get("career.asc_winrate"), ascLabel),
             $"[right]{overall * 100:F1}%[/right]");
@@ -234,9 +235,7 @@ public sealed partial class CareerStatsSection : VBoxContainer
         float avgSeconds = _data?.AverageRunTimeSeconds ?? 0f;
         int minutes = (int)(avgSeconds / 60f);
         int seconds = (int)(avgSeconds % 60f);
-        string timeText = L.Current == L.Lang.CN
-            ? $"{minutes}分钟{seconds}秒"
-            : $"{minutes} min {seconds} s";
+        string timeText = string.Format(L.Get("value.time"), minutes, seconds);
         AddSummaryCard(grid, IconClock, L.Get("career.avg_time"),
             "[right]" + timeText + "[/right]");
 
@@ -1170,7 +1169,7 @@ public sealed partial class CareerStatsSection : VBoxContainer
         if (pool.ActGate != null && pool.ActGate.TryGetValue(relicId, out var gateActs)
             && gateActs.Length > 0)
         {
-            var acts = string.Join(L.Current == L.Lang.EN ? ", " : "、", gateActs.OrderBy(a => a));
+            var acts = string.Join(L.ListSeparator, gateActs.OrderBy(a => a));
             var key = gateActs.Length == 1 ? "ancient.act_only_n" : "ancient.act_only_multi";
             displayName += " " + string.Format(L.Get(key), acts);
         }

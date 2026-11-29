@@ -5,51 +5,123 @@ using MegaCrit.Sts2.Core.Localization;
 namespace CommunityStats.Config;
 
 /// <summary>
-/// Simple i18n system for the mod. Supports English and Chinese UI text.
-/// The active language follows the game's current language; there is no
-/// independent mod language setting.
+/// Compile-time UI localisation for the mod. The active language follows the
+/// game's language. Unsupported game languages fall back to English.
 /// </summary>
-public static class L
+public static partial class L
 {
-    public enum Lang { EN, CN }
+    public enum Lang { EN, CN, JPN, KOR, DEU, FRA, ITA, SPA, ESP, PTB, RUS, POL, IND }
+
+    public static readonly IReadOnlyList<Lang> AllLanguages = new[]
+    {
+        Lang.EN, Lang.CN, Lang.JPN, Lang.KOR, Lang.DEU, Lang.FRA, Lang.ITA,
+        Lang.SPA, Lang.ESP, Lang.PTB, Lang.RUS, Lang.POL, Lang.IND,
+    };
+
+    /// <summary>Game language codes accepted by LocManager.</summary>
+    public static readonly IReadOnlyList<string> GameLanguageCodes = new[]
+    {
+        "eng", "zhs", "zht", "jpn", "kor", "deu", "fra", "ita",
+        "spa", "esp", "ptb", "rus", "pol", "ind",
+    };
 
     /// <summary>
     /// UI language derived from the game language. Chinese (simplified or
-    /// traditional) uses the CN dictionary; all other languages use EN.
+    /// traditional) uses the CN table; unmapped languages use English.
     /// </summary>
-    public static Lang Current => IsChineseGame ? Lang.CN : Lang.EN;
+    public static Lang Current => DetectLanguage();
 
-    private static bool IsChineseGame
+
+    /// <summary>Separator for short lists in the current language.</summary>
+    public static string ListSeparator => Current is Lang.CN or Lang.JPN ? "、" : ", ";
+
+    public static IReadOnlyDictionary<string, string> TextsFor(Lang lang) => lang switch
     {
-        get
-        {
-            try
-            {
-                var language = LocManager.Instance?.Language;
-                if (!string.IsNullOrEmpty(language))
-                    return language is "zhs" or "zht";
-            }
-            catch
-            {
-                // LocManager is not initialized during very early mod startup.
-            }
+        Lang.CN => CN,
+        Lang.JPN => JPN,
+        Lang.KOR => KOR,
+        Lang.DEU => DEU,
+        Lang.FRA => FRA,
+        Lang.ITA => ITA,
+        Lang.SPA => SPA,
+        Lang.ESP => ESP,
+        Lang.PTB => PTB,
+        Lang.RUS => RUS,
+        Lang.POL => POL,
+        Lang.IND => IND,
+        _ => EN,
+    };
 
-            try
-            {
-                return TranslationServer.GetLocale()
-                    .StartsWith("zh", StringComparison.OrdinalIgnoreCase);
-            }
-            catch
-            {
-                return false;
-            }
+    public static string Get(string key)
+    {
+        if (TextsFor(Current).TryGetValue(key, out string? value))
+            return value;
+        return EN.TryGetValue(key, out string? fallback) ? fallback : key;
+    }
+
+    private static Lang DetectLanguage()
+    {
+        try
+        {
+            var language = LocManager.Instance?.Language;
+            if (!string.IsNullOrEmpty(language))
+                return FromGameCode(language);
+        }
+        catch
+        {
+            // LocManager is not initialized during very early mod startup.
+        }
+
+        try
+        {
+            return FromLocale(TranslationServer.GetLocale());
+        }
+        catch
+        {
+            return Lang.EN;
         }
     }
 
-    public static string Get(string key) =>
-        Current == Lang.CN
-            ? (CN.TryGetValue(key, out var v) ? v : key)
-            : (EN.TryGetValue(key, out var v2) ? v2 : key);
+    private static Lang FromGameCode(string code) => code.ToLowerInvariant() switch
+    {
+        "zhs" or "zht" => Lang.CN,
+        "jpn" => Lang.JPN,
+        "kor" => Lang.KOR,
+        "deu" => Lang.DEU,
+        "fra" => Lang.FRA,
+        "ita" => Lang.ITA,
+        "spa" => Lang.SPA,
+        "esp" => Lang.ESP,
+        "ptb" => Lang.PTB,
+        "rus" => Lang.RUS,
+        "pol" => Lang.POL,
+        "ind" => Lang.IND,
+        _ => Lang.EN,
+    };
+
+    private static Lang FromLocale(string locale)
+    {
+        string value = locale.Replace('_', '-').ToLowerInvariant();
+        if (value.StartsWith("zh", StringComparison.Ordinal)) return Lang.CN;
+        if (value.StartsWith("ja", StringComparison.Ordinal)) return Lang.JPN;
+        if (value.StartsWith("ko", StringComparison.Ordinal)) return Lang.KOR;
+        if (value.StartsWith("de", StringComparison.Ordinal)) return Lang.DEU;
+        if (value.StartsWith("fr", StringComparison.Ordinal)) return Lang.FRA;
+        if (value.StartsWith("it", StringComparison.Ordinal)) return Lang.ITA;
+        if (value.StartsWith("pt", StringComparison.Ordinal)) return Lang.PTB;
+        if (value.StartsWith("ru", StringComparison.Ordinal)) return Lang.RUS;
+        if (value.StartsWith("pl", StringComparison.Ordinal)) return Lang.POL;
+        if (value.StartsWith("id", StringComparison.Ordinal)) return Lang.IND;
+        if (value.StartsWith("es-419", StringComparison.Ordinal)
+            || value.StartsWith("es-mx", StringComparison.Ordinal)
+            || value.StartsWith("es-ar", StringComparison.Ordinal)
+            || value.StartsWith("es-co", StringComparison.Ordinal)
+            || value.StartsWith("es-cl", StringComparison.Ordinal)
+            || value.StartsWith("es-pe", StringComparison.Ordinal))
+            return Lang.ESP;
+        if (value.StartsWith("es", StringComparison.Ordinal)) return Lang.SPA;
+        return Lang.EN;
+    }
 
     // ── English ─────────────────────────────────────────────
     private static readonly Dictionary<string, string> EN = new()
@@ -76,9 +148,19 @@ public static class L
         ["chart.auto_played"] = "auto",
         ["source.pet_prefix"] = "[Pet] ",
 
+        // Shared value formats
+        ["value.time"] = "{0} min {1} s",
+        ["value.wl"] = "{0} W / {1} L",
+
+        // Melody short names for image-only third-party localisation
+        ["melody.Wa"] = "Wah",
+        ["melody.Cho"] = "Cho",
+        ["melody.Ki"] = "Ki",
+        ["melody.rest"] = "♪",
+
         // RitsuLib settings page
         ["settings.title"] = "Stats the Spire — Settings",
-        ["settings.page_description"] = "Interface scale, feature toggles, the contribution-panel hotkey, and 90-day data cleanup. Language follows the game; restart the game after changing its language.",
+        ["settings.page_description"] = "Interface scale, feature toggles, the contribution-panel hotkey, and 90-day data cleanup. Language follows the game and supports 12 interface languages: English; Simplified and Traditional Chinese; Japanese; Korean; German; French; Italian; Spanish; Brazilian Portuguese; Russian; Polish; Indonesian. Restart the game after changing the language.",
         ["settings.section_general"] = "General",
         ["settings.auto_cleanup"] = "Auto-clean contribution data older than 90 days (applies next launch)",
         ["settings.contribution_hotkey"] = "Contribution panel hotkey",
@@ -261,6 +343,56 @@ public static class L
         ["prob.potions"] = "Potions:",
 
         // Intent state machine (§3.10)
+        ["intent.condition"] = "Condition {0}",
+        ["intent.condition_fallback"] = "Condition",
+        ["monster.cond.toadpole.pos2"] = "Pos 2",
+        ["monster.cond.toadpole.pos1"] = "Pos 1",
+        ["monster.cond.exoskeleton.pos1"] = "Pos 1",
+        ["monster.cond.exoskeleton.pos2"] = "Pos 2",
+        ["monster.cond.exoskeleton.pos3"] = "Pos 3",
+        ["monster.cond.exoskeleton.pos4"] = "Pos 4",
+        ["monster.cond.lagavulin_matriarch.asleep"] = "Asleep",
+        ["monster.cond.lagavulin_matriarch.awake"] = "Awake",
+        ["monster.cond.wriggler.pos1"] = "Pos 1",
+        ["monster.cond.wriggler.pos2"] = "Pos 2",
+        ["monster.cond.wriggler.pos3"] = "Pos 3",
+        ["monster.cond.wriggler.pos4"] = "Pos 4",
+        ["monster.cond.test_subject.revived_lt2"] = "Revived <2",
+        ["monster.cond.test_subject.revived_ge2"] = "Revived ≥2",
+        ["monster.cond.slumbering_beetle.asleep"] = "Asleep",
+        ["monster.cond.slumbering_beetle.awake"] = "Awake",
+        ["monster.cond.queen.amalgam_alive"] = "Amalgam alive",
+        ["monster.cond.queen.amalgam_dead"] = "Amalgam dead",
+        ["monster.cond.phantasmal_gardener.pos1"] = "Pos 1",
+        ["monster.cond.phantasmal_gardener.pos2"] = "Pos 2",
+        ["monster.cond.phantasmal_gardener.pos3"] = "Pos 3",
+        ["monster.cond.phantasmal_gardener.pos4"] = "Pos 4",
+        ["monster.cond.ovicopter.can_lay"] = "Can lay egg",
+        ["monster.cond.ovicopter.cannot_lay"] = "Cannot lay egg",
+        ["monster.cond.myte.pos1"] = "Pos 1",
+        ["monster.cond.myte.pos2"] = "Pos 2",
+        ["monster.cond.living_shield.ally"] = "Has ally",
+        ["monster.cond.living_shield.no_ally"] = "No ally",
+        ["monster.cond.knowledge_demon.count_lt3"] = "Count <3",
+        ["monster.cond.knowledge_demon.count_ge3"] = "Count ≥3",
+        ["monster.cond.frog_knight.charged"] = "Beetle charged / HP≥50%",
+        ["monster.cond.frog_knight.uncharged"] = "Beetle uncharged & HP<50%",
+        ["monster.cond.fabricator.bots_le2"] = "Bots ≤2",
+        ["monster.cond.fabricator.bots_ge3"] = "Bots ≥3",
+        ["monster.cond.bowlbug_rock.unstable"] = "Unstable",
+        ["monster.cond.bowlbug_rock.stable"] = "Stable",
+        ["monster.cond.nibbit.alone"] = "Alone",
+        ["monster.cond.nibbit.back"] = "Back",
+        ["monster.cond.nibbit.front"] = "Front",
+        ["monster.init.inklet.front_back"] = "Front/Back initial",
+        ["monster.init.inklet.middle"] = "Middle initial",
+        ["monster.init.wriggler.stunned"] = "Stunned initial",
+        ["monster.init.wriggler.pos13"] = "Pos 1,3 initial",
+        ["monster.init.wriggler.pos24"] = "Pos 2,4 initial",
+        ["monster.init.terror_eel.hp50"] = "HP<50%",
+        ["monster.init.scroll_of_biting.pos1"] = "Pos 1 initial",
+        ["monster.init.scroll_of_biting.pos2"] = "Pos 2 initial",
+        ["monster.init.scroll_of_biting.pos3"] = "Pos 3 initial",
         ["intent.unavailable"] = "State machine data unavailable",
         ["intent.conditional"] = "conditional",
         ["intent.initial"] = "Initial",
@@ -415,9 +547,19 @@ public static class L
         ["chart.auto_played"] = "自动",
         ["source.pet_prefix"] = "[宠] ",
 
+        // 通用格式
+        ["value.time"] = "{0}分钟{1}秒",
+        ["value.wl"] = "{0} 胜 / {1} 负",
+
+        // 第三方图像本地化的旋律短名
+        ["melody.Wa"] = "哇",
+        ["melody.Cho"] = "啾",
+        ["melody.Ki"] = "叽",
+        ["melody.rest"] = "♪",
+
         // RitsuLib 设置页
         ["settings.title"] = "Stats the Spire — 设置",
-        ["settings.page_description"] = "界面缩放、功能开关、贡献面板快捷键，以及 90 天数据清理。语言自动跟随游戏语言；更改游戏语言后请重启游戏。",
+        ["settings.page_description"] = "界面缩放、功能开关、贡献面板快捷键，以及 90 天数据清理。语言自动跟随游戏，支持 12 种界面语言：英语；简体与繁体中文；日语；韩语；德语；法语；意大利语；西班牙语；巴西葡萄牙语；俄语；波兰语；印尼语。更改游戏语言后请重启游戏。",
         ["settings.section_general"] = "通用",
         ["settings.auto_cleanup"] = "自动清理 90 天前的贡献数据（下次启动生效）",
         ["settings.contribution_hotkey"] = "贡献面板快捷键",
@@ -600,6 +742,56 @@ public static class L
         ["prob.potions"] = "药水:",
 
         // Intent state machine (§3.10)
+        ["intent.condition"] = "条件{0}",
+        ["intent.condition_fallback"] = "条件",
+        ["monster.cond.toadpole.pos2"] = "2号位",
+        ["monster.cond.toadpole.pos1"] = "1号位",
+        ["monster.cond.exoskeleton.pos1"] = "1号位",
+        ["monster.cond.exoskeleton.pos2"] = "2号位",
+        ["monster.cond.exoskeleton.pos3"] = "3号位",
+        ["monster.cond.exoskeleton.pos4"] = "4号位",
+        ["monster.cond.lagavulin_matriarch.asleep"] = "睡眠中",
+        ["monster.cond.lagavulin_matriarch.awake"] = "已苏醒",
+        ["monster.cond.wriggler.pos1"] = "1号位",
+        ["monster.cond.wriggler.pos2"] = "2号位",
+        ["monster.cond.wriggler.pos3"] = "3号位",
+        ["monster.cond.wriggler.pos4"] = "4号位",
+        ["monster.cond.test_subject.revived_lt2"] = "复活<2次",
+        ["monster.cond.test_subject.revived_ge2"] = "复活≥2次",
+        ["monster.cond.slumbering_beetle.asleep"] = "沉睡中",
+        ["monster.cond.slumbering_beetle.awake"] = "已苏醒",
+        ["monster.cond.queen.amalgam_alive"] = "组合体存活",
+        ["monster.cond.queen.amalgam_dead"] = "组合体已死亡",
+        ["monster.cond.phantasmal_gardener.pos1"] = "1号位",
+        ["monster.cond.phantasmal_gardener.pos2"] = "2号位",
+        ["monster.cond.phantasmal_gardener.pos3"] = "3号位",
+        ["monster.cond.phantasmal_gardener.pos4"] = "4号位",
+        ["monster.cond.ovicopter.can_lay"] = "可产蛋",
+        ["monster.cond.ovicopter.cannot_lay"] = "无法产蛋",
+        ["monster.cond.myte.pos1"] = "1号位",
+        ["monster.cond.myte.pos2"] = "2号位",
+        ["monster.cond.living_shield.ally"] = "有友军",
+        ["monster.cond.living_shield.no_ally"] = "无友军",
+        ["monster.cond.knowledge_demon.count_lt3"] = "计数<3",
+        ["monster.cond.knowledge_demon.count_ge3"] = "计数≥3",
+        ["monster.cond.frog_knight.charged"] = "甲虫已充能或HP≥50%",
+        ["monster.cond.frog_knight.uncharged"] = "甲虫未充能且HP<50%",
+        ["monster.cond.fabricator.bots_le2"] = "机器人≤2只",
+        ["monster.cond.fabricator.bots_ge3"] = "机器人≥3只",
+        ["monster.cond.bowlbug_rock.unstable"] = "失衡",
+        ["monster.cond.bowlbug_rock.stable"] = "平衡",
+        ["monster.cond.nibbit.alone"] = "独自一人",
+        ["monster.cond.nibbit.back"] = "背面",
+        ["monster.cond.nibbit.front"] = "正面",
+        ["monster.init.inklet.front_back"] = "前排/后排初始",
+        ["monster.init.inklet.middle"] = "中间初始",
+        ["monster.init.wriggler.stunned"] = "击晕状态初始",
+        ["monster.init.wriggler.pos13"] = "1号位、3号位初始",
+        ["monster.init.wriggler.pos24"] = "2号位、4号位初始",
+        ["monster.init.terror_eel.hp50"] = "HP<50%时",
+        ["monster.init.scroll_of_biting.pos1"] = "1号位初始",
+        ["monster.init.scroll_of_biting.pos2"] = "2号位初始",
+        ["monster.init.scroll_of_biting.pos3"] = "3号位初始",
         ["intent.unavailable"] = "状态机数据不可用",
         ["intent.conditional"] = "条件",
         ["intent.initial"] = "初始",
