@@ -136,13 +136,13 @@ public static class L
         ["room.shop"] = "Shop",
 
         // Potion drop odds (§3.9)
-        ["potion.title"] = "Potion Drop (Next Combat)",
+        ["potion.title"] = "Potion Drop Chance (Next Combat)",
         ["settings.filter_section"] = "Ascension / Win Rate Filters",
         ["settings.close_to_apply"] = "Changes apply when you close this panel.",
         ["potion.subtitle"] = "Current drop odds",
         ["potion.regular"] = "Regular combat drop",
         ["potion.elite"] = "Elite combat drop",
-        ["potion.pity_note"] = "Base 40%. A potion roll lowers the next chance by 10 points; a miss raises it by 10.\nElite rooms add 12.5 points. Ascension does not change potion odds. There is no reset.",
+        ["potion.pity_note"] = "Base 40%. After a potion drops, the next chance decreases by 10 percentage points. If no potion drops, the next chance increases by 10 percentage points.\nElite rooms add 12.5 percentage points. Ascension does not change potion odds. There is no reset.",
 
         // Card drop odds (§3.17)
         ["carddrop.title"] = "Next Base Card Reward",
@@ -153,7 +153,7 @@ public static class L
         ["carddrop.col_regular"] = "Regular",
         ["carddrop.col_elite"] = "Elite",
         ["carddrop.boss_group"] = "Boss reward: {0} rare",
-        ["carddrop.extra_groups_note"] = "Extra groups from Prayer Wheel, White Star, and The Hunt are excluded;\nthey can change later odds.",
+        ["carddrop.extra_groups_note"] = "Extra groups from Prayer Wheel, White Star, and The Hunt are not counted in this group;\nthey can change later odds.",
         ["carddrop.unavailable"] = "Probability unavailable",
 
         // Shop prices (§3.16)

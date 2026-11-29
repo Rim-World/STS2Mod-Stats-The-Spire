@@ -2,6 +2,19 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.14.4] - 2026-11-29
+
+### Changed
+- English potion hover title is now `Potion Drop Chance (Next Combat)`.
+- English pity note uses explicit potion drops and `percentage points`; it no longer uses `10 points`, `a potion roll`, or `a miss`.
+- English card extra-group note uses `not counted in this group`; it no longer uses `are excluded`.
+
+### Verification
+- `OddsSummaryProbe` 1.14.4 PASS: Chinese text unchanged; English title, note, and card note exact; old English phrases absent; card `0.5% / 18.3%`; potion `0% / 2.5%`; forced `100% / 100%`; both indicators 202×56 with 20 px text; label widths 121 and 93; HBox check `cardX=30, potionX=238`.
+- 2560×1440 screenshots: `odds-topbar-layout.png`, `odds-card-panel.png`, `odds-potion-panel.png`; windowed probe exit 0.
+- v0.111.1 and v0.114.0 Release builds: 0 errors, 7 existing nullable warnings; DLL 577,536 bytes; SHA-256 `9198bf7475c5ae1e2d448255e3e028ff6b826f2e8c1ace111b23fc7858789aec`; both hashes equal.
+- User in-game visual check is not confirmed.
+
 ## [1.14.3] - 2026-11-29
 
 ### Changed
