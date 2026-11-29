@@ -39,6 +39,9 @@
 | `oracle-v111-game.log` | 2026-11-30 01:58 | 否 | 139 | 同一 v0.111.1 跑局的游戏日志 | 是 |
 | `oracle-compare-v111-1152.txt` | 2026-11-30 02:00 | 否 | 5 | v0.111.1 逐场比对；29 PASS、1 SKIP_EMPTY、0 DIFF；总量 4720/709/473/165 一致 | 是 |
 | `oracle-compare-v111-1152.json` | 2026-11-30 02:00 | 否 | 53 | 同一比对的 JSON 明细 | 是 |
+| `analyze_untracked.py` | 2026-11-30 02:17 | 否 | 6 | 按 Oracle 事件流回放块池，定位 `UNTRACKED` 的已消耗无来源格挡 | 是 |
+| `untracked-v111-analysis.txt` | 2026-11-30 02:17 | 否 | 1 | v0.111.1 `UNTRACKED=232` 回放；实际 232、模拟 232，逐层一致 | 是 |
+| `untracked-v114-analysis.txt` | 2026-11-30 02:17 | 否 | 1 | v0.114.0 旧数据回放；实际 172、模拟 154，8 层不一致，留作后续定位 | 是 |
 
 说明：覆盖安装 1.15.2 时只替换 DLL、manifest 与随包 `settings.cfg`，用户偏好哈希在安装前后和加载后均未变化。随后按用户明确要求重置 `mod_prefs.json`；重置前备份在 `TMP/1.15.2/mod_prefs-before-reset.json`。`8.TEST/**/*.log` 由 `.gitignore` 排除，保留本地证据。
 
