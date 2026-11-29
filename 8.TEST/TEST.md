@@ -12,6 +12,9 @@
 | `build-v114.log` | 2026-11-30 04:14 | 否 | 4 | 1.15.3 v0.114.0 Release 构建；0 错误、7 个既有警告 | 是 |
 | `load-1.15.3-stdout.log` | 2026-11-30 04:17 | 否 | 343 | 安装后无头加载；加载 PCK、`v1.15.3 initializing`；75 秒超时退出码 124 | 是 |
 | `check-release-1.15.3.log` | 2026-11-30 04:18 | 否 | 1 | 1.15.3 发布门禁；16/16 PASS | 是 |
+| `check-release-1.15.3-final.log` | 2026-11-30 04:20 | 否 | 1 | 最终发布门禁；16/16 PASS | 是 |
+| `check-release-1.15.3-backfill.log` | 2026-11-30 04:28 | 否 | 1 | 发布回填后门禁复跑；16/16 PASS | 是 |
+| `gh-release-create.log` | 2026-11-30 04:21 | 否 | 0.1 | GitHub Release v1.15.3 创建输出 URL | 是 |
 
 ## 1.15.2
 
