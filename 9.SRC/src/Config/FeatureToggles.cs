@@ -11,7 +11,7 @@ namespace CommunityStats.Config;
 public class FeatureToggles
 {
     [JsonPropertyName("contribution_panel")]
-    public bool ContributionPanel { get; set; } = true;
+    public bool ContributionPanel { get; set; } = false;
 
     [JsonPropertyName("card_library_stats")]
     public bool CardLibraryStats { get; set; } = true;

@@ -2,6 +2,20 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.15.2] - 2026-11-30
+
+### Changed
+- The contribution panel auto-open toggle is off by default for new profiles. The existing user `mod_prefs.json` is never overwritten by a normal update.
+- The local `mod_prefs.json` was reset to all code defaults only because the user explicitly requested it: contribution panel off; relic stats and intent state machine on; all other values unchanged from defaults.
+
+### Verification
+- Source check: `FeatureToggles.ContributionPanel` default `false`; `LoadOverrides` does not call `SaveSettings`; manifest and settings version `1.15.2`.
+- v0.111.1 and v0.114.0 Release builds: 0 errors, 7 existing nullable warnings; both DLLs are 807,936 bytes and share SHA-256 `434b3fd83d556827758737398dbba83ff25abbb73c7ea9ac18c097b7d8496d39`.
+- Installed 1.15.2 over 1.15.1 without touching `mod_prefs.json`; the preferences hash stayed unchanged through install and a headless load.
+- Headless load: `v1.15.2 initializing`; 827 bound entries and 459 distinct targets; `Ctrl+F8` registered; 75-second forced end, exit 124.
+- Local reset checked: 10 preference fields exactly equal code defaults.
+- Release gate: `passes=12 failures=0`; `version-ok 1.15.2`.
+
 ## [1.15.1] - 2026-11-29
 
 ### Changed
