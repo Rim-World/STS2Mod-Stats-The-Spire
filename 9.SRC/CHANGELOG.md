@@ -2,6 +2,26 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.15.0] - 2026-11-29
+
+### Added
+- 11 new interface dictionaries: Japanese (`jpn`), Korean (`kor`), German (`deu`), French (`fra`), Italian (`ita`), Castilian Spanish (`spa`), Latin American Spanish (`esp`), Brazilian Portuguese (`ptb`), Russian (`rus`), Polish (`pol`), and Indonesian (`ind`).
+- The interface follows the game language. Turkish, Thai, and Arabic fall back to English. Simplified and Traditional Chinese continue to share the existing Chinese text.
+- Character, relic, card, power, act, mode, room, rarity, and pet names use the game v0.114.0 official localisation values.
+- Language-aware list separators, duration, win/loss values, state-machine condition labels, and melody short names.
+
+### Changed
+- `Localization.cs` is now the core of a `partial` localisation class. Each new language has its own `Localization.<Code>.cs` file.
+- The RitsuLib settings description now lists the supported languages and the restart requirement.
+- README, SDD, SPEC, PRD, and the plan index describe the expanded language support.
+
+### Verification
+- All 11 new dictionaries: 348 keys each; no missing or extra keys; placeholders and `\n` newlines match English.
+- `AllLanguagesProbe`: 119 checks PASS across `eng`, `zhs`, `zht`, 11 new languages, `tur`, `tha`, and `ara`; official proper-name checks, fallback checks, and real odds-panel UI checks pass.
+- 11 screenshots at 2560×1440: `all-lang-jpn.png` through `all-lang-ind.png`.
+- v0.111.1 and v0.114.0 Release builds: 0 errors, 7 existing nullable warnings.
+- User in-game visual check is not confirmed.
+
 ## [1.14.4] - 2026-11-29
 
 ### Changed

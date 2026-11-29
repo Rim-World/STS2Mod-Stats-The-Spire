@@ -6,7 +6,7 @@ namespace CommunityStats.Util;
 /// <summary>
 /// Hard-coded human-readable condition labels for STS2 monsters whose
 /// `MonsterMoveStateMachine` uses `ConditionalBranchState`. Each entry maps
-/// monsterId → list of (cn, en) labels in declaration order.
+/// monsterId to localisation keys in declaration order.
 /// </summary>
 public static class MonsterConditionHints
 {
