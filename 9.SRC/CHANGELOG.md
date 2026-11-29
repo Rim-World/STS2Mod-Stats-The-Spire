@@ -2,6 +2,20 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.15.3] - 2026-11-30
+
+### Changed
+- The Mod info author is now two lines: `steam@再玩小卡组找人弄你` and `github@Rim-World`.
+- Added a 1024×1024 square cover for the Mod info page. The cover ships in `sts2_statsthespire_local.pck`; `has_pck` is now `true`.
+- Version updated to 1.15.3 in the assembly, manifest, and settings.
+
+### Verification
+- v0.111.1 and v0.114.0 Release builds: 0 errors, 7 existing nullable warnings; both DLLs are 807,936 bytes and share SHA-256 `eea380f8c71daae845fc9f27ac111d6fab0ba71aadc068b7bd80fb4857f06722`.
+- PCK: 704,440 bytes, SHA-256 `a1be2a7b60b6651d46bf5e72e3e9fab62069fdb88f371eebcca39b597938021f`; Godot 4.5.1 load test: `RESOURCE_EXISTS=true`, `TEXTURE_SIZE=1024×1024`.
+- Manifest parses; author contains a newline; `version=1.15.3`, `has_pck=true`.
+- Headless game load: `Loading Godot PCK ...\sts2_statsthespire_local.pck`; `v1.15.3 initializing`; `initialized successfully`; 75-second timeout exit 124.
+- Release gate: `passes=16 failures=0`; PCK magic and `mod_image.png` entry checked.
+
 ## [1.15.2] - 2026-11-30
 
 ### Changed

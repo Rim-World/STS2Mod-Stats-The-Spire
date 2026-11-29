@@ -211,6 +211,7 @@ def check_output(version: str, output_arg: str | None) -> None:
         "manifest.json",
         "settings.cfg",
         "sts2_statsthespire_local.dll",
+        "sts2_statsthespire_local.pck",
         "README_ZH.md",
         "README_EN.md",
     ]
@@ -225,6 +226,27 @@ def check_output(version: str, output_arg: str | None) -> None:
         fail(f"output manifest version {manifest.get('version')} != {version}")
     else:
         ok(f"output manifest version {version}")
+
+    author = str(manifest.get("author", ""))
+    if author != "steam@再玩小卡组找人弄你\ngithub@Rim-World":
+        fail("output manifest author is not the required two-line value")
+    else:
+        ok("output manifest author has two lines")
+
+    if manifest.get("has_pck") is not True:
+        fail("output manifest has_pck is not true")
+    else:
+        ok("output manifest has_pck true")
+
+    pck = output / "sts2_statsthespire_local.pck"
+    if pck.read_bytes()[:4] != b"GDPC":
+        fail("output PCK is not a GDPC pack")
+    else:
+        ok("output PCK magic GDPC")
+    if b"mod_image.png" not in pck.read_bytes():
+        fail("output PCK does not contain mod_image.png")
+    else:
+        ok("output PCK contains mod_image.png")
 
     dll = output / "sts2_statsthespire_local.dll"
     data = dll.read_bytes()
