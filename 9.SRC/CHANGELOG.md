@@ -2,6 +2,19 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.14.3] - 2026-11-29
+
+### Changed
+- The potion hover title is now `下一场战斗药水掉落概率`.
+- The potion pity note uses `掉落药水后` and `未掉落则 +10 个百分点`; it no longer uses `掉出`.
+- The card extra-group note uses `未记入本组`; it no longer uses `不计入本组`.
+
+### Verification
+- `OddsSummaryProbe` 1.14.3 PASS: exact potion title and note; card note uses `未记入本组`; old words are absent; card `0.5% / 18.3%`; potion `0% / 2.5%`; forced `100% / 100%`; both indicators 202×56 with 20 px text; label widths 121 and 93; HBox check `cardX=30, potionX=238`.
+- 2560×1440 screenshots: `odds-topbar-layout.png`, `odds-card-panel.png`, `odds-potion-panel.png`; windowed probe exit 0.
+- v0.111.1 and v0.114.0 Release builds: 0 errors, 7 existing nullable warnings; DLL 577,536 bytes; SHA-256 `4c6ef4d53227b5d24f6b1b06b1ebae12dfabaa9cb3a1f59ceaf368625d3adcb8`; both hashes equal.
+- User in-game visual check is not confirmed.
+
 ## [1.14.2] - 2026-11-29
 
 ### Changed

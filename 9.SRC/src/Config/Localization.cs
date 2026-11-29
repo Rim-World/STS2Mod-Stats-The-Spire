@@ -475,13 +475,13 @@ public static class L
         ["room.shop"] = "商店",
 
         // Potion drop odds (§3.9)
-        ["potion.title"] = "药水掉落（下一场）",
+        ["potion.title"] = "下一场战斗药水掉落概率",
         ["settings.filter_section"] = "进阶 / 胜率 筛选",
         ["settings.close_to_apply"] = "关闭此面板时自动应用更改。",
         ["potion.subtitle"] = "当前掉落概率",
         ["potion.regular"] = "普通战斗掉落",
         ["potion.elite"] = "精英战掉落",
-        ["potion.pity_note"] = "基础概率 40%。掉出药水后下次 -10 个百分点；未掉出则 +10。\n精英战额外 +12.5 个百分点。进阶难度不改变药水概率；没有重置机制。",
+        ["potion.pity_note"] = "基础概率 40%。掉落药水后，下次 -10 个百分点；未掉落则 +10 个百分点。\n精英战额外 +12.5 个百分点。进阶难度不改变药水概率；没有重置机制。",
 
         // Card drop odds (§3.17)
         ["carddrop.title"] = "下一组基础卡牌奖励",
@@ -492,7 +492,7 @@ public static class L
         ["carddrop.col_regular"] = "普通战斗",
         ["carddrop.col_elite"] = "精英战斗",
         ["carddrop.boss_group"] = "Boss奖励：{0} 张稀有",
-        ["carddrop.extra_groups_note"] = "转经轮、白星、狩猎的奖励组不计入本组；\n它们可能改变后续偏移。",
+        ["carddrop.extra_groups_note"] = "转经轮、白星、狩猎的奖励组未记入本组；\n它们可能改变后续偏移。",
         ["carddrop.unavailable"] = "概率不可用",
 
         // Shop prices (§3.16)

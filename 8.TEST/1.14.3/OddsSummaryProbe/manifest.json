@@ -1,0 +1,11 @@
+{
+  "id": "sts2_odds_summary_probe_1143",
+  "name": "StatsTheSpire Odds Summary Probe 1.14.3",
+  "author": "test",
+  "description": "Test-only probe for exact potion and card tooltip text, numeric odds, rare-card icon, and topbar spacing.",
+  "version": "1.14.3",
+  "has_dll": true,
+  "has_pck": false,
+  "affects_gameplay": false,
+  "min_game_version": "0.111.1"
+}
