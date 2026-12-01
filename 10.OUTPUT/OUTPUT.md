@@ -4,6 +4,7 @@
 
 | 时间 | 名称 | 版本 | 大小 | 说明 |
 |---|---|---|---|---|
+| 2026-12-01 22:01 | `sts2_statsthespire_local.dll` + `sts2_statsthespire_local.pck` | 1.15.4 | DLL 807,936 字节；PCK 704,440 字节 | 历史入口按钮 `350×75`→`280×67.5`，字号 33 与位置不变；双版本构建 0 错误、7 个既有警告；DLL SHA-256 `5f62d7ef7314b051715094772562f76cadc567a5056fb38dd763b56a6ea205e7`；按钮探针 PASS；门禁 16/16；用户视觉未验证 |
 | 2026-11-30 04:15 | `sts2_statsthespire_local.dll` + `sts2_statsthespire_local.pck` | 1.15.3 | DLL 807,936 字节；PCK 704,440 字节 | Mod 信息作者两行；新增 1024×1024 方形封面 PCK；双版本构建 0 错误、7 个既有警告；DLL SHA-256 `eea380f8c71daae845fc9f27ac111d6fab0ba71aadc068b7bd80fb4857f06722`；PCK SHA-256 `a1be2a7b60b6651d46bf5e72e3e9fab62069fdb88f371eebcca39b597938021f`；游戏加载 PCK 并显示 `v1.15.3 initializing`；门禁 16/16；GitHub Release `v1.15.3`；用户 2026-11-30 确认游戏内 Mod 信息页并完成 Steam 发布 |
 | 2026-11-30 00:07 | `sts2_statsthespire_local.dll` | 1.15.2 | 807,936 字节 | 贡献面板自动打开默认关闭；一般更新不覆盖用户设置；按用户明确要求把本机偏好重置为全部默认值；双版本构建 0 错误、7 个既有警告；SHA-256 `434b3fd83d556827758737398dbba83ff25abbb73c7ea9ac18c097b7d8496d39`；安装前后偏好哈希不变；安装后 `v1.15.2 initializing`、827/459、`Ctrl+F8` 注册；门禁 12/12；用户 2026-11-30 视觉验收 PASS；v0.114.0 完整 AutoSlay 28/28 PASS |
 | 2026-11-29 23:39 | `sts2_statsthespire_local.dll` | 1.15.1 | 807,936 字节 | 设置页 13 套语言说明删除语言数量与语言名单；贡献面板自动打开默认开启，当前用户偏好改为 `true`；双版本构建 0 错误、7 个既有警告；SHA-256 `0a544a5130fba8282d2e65b95944dc731484aa35df73117cec941974e951fe9e`；安装后 `v1.15.1 initializing`、827/459、`Ctrl+F8` 注册；门禁 12/12；用户实机视觉未确认 |
