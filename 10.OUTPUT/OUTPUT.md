@@ -4,7 +4,7 @@
 
 | 时间 | 名称 | 版本 | 大小 | 说明 |
 |---|---|---|---|---|
-| 2026-12-01 22:31 | `sts2_statsthespire_local.dll` + `sts2_statsthespire_local.pck` | 1.15.6 | DLL 808,448 字节；PCK 704,440 字节 | 历史入口按钮 `224×64`→`210×58`，内容边距 `4`→`2`，字号 33 与位置不变；双版本构建 0 错误、7 个既有警告；DLL SHA-256 `a98eae98097f3af68b9eeb4973c2e8c1789edee734cb276bef306601513920be`；按钮探针 PASS；门禁 16/16；用户视觉未验证 |
+| 2026-12-01 22:31 | `sts2_statsthespire_local.dll` + `sts2_statsthespire_local.pck` | 1.15.6 | DLL 808,448 字节；PCK 704,440 字节 | 历史入口按钮 `224×64`→`210×58`，内容边距 `4`→`2`，字号 33 与位置不变；双版本构建 0 错误、7 个既有警告；DLL SHA-256 `a98eae98097f3af68b9eeb4973c2e8c1789edee734cb276bef306601513920be`；按钮探针 PASS；门禁 16/16；用户视觉确认；Steam 与 GitHub Release `v1.15.6` 已发布 |
 | 2026-12-01 22:16 | `sts2_statsthespire_local.dll` + `sts2_statsthespire_local.pck` | 1.15.5 | DLL 807,936 字节；PCK 704,440 字节 | 历史入口按钮 `280×67.5`→`224×64`，字号 33 与位置不变；双版本构建 0 错误、7 个既有警告；DLL SHA-256 `a2e284a65549e184be065745ee02066e1c47135a9bdf318a30969f9e05f5070b`；按钮探针 PASS；门禁 16/16；用户视觉未验证 |
 | 2026-12-01 22:01 | `sts2_statsthespire_local.dll` + `sts2_statsthespire_local.pck` | 1.15.4 | DLL 807,936 字节；PCK 704,440 字节 | 历史入口按钮 `350×75`→`280×67.5`，字号 33 与位置不变；双版本构建 0 错误、7 个既有警告；DLL SHA-256 `5f62d7ef7314b051715094772562f76cadc567a5056fb38dd763b56a6ea205e7`；按钮探针 PASS；门禁 16/16；用户视觉未验证 |
 | 2026-11-30 04:15 | `sts2_statsthespire_local.dll` + `sts2_statsthespire_local.pck` | 1.15.3 | DLL 807,936 字节；PCK 704,440 字节 | Mod 信息作者两行；新增 1024×1024 方形封面 PCK；双版本构建 0 错误、7 个既有警告；DLL SHA-256 `eea380f8c71daae845fc9f27ac111d6fab0ba71aadc068b7bd80fb4857f06722`；PCK SHA-256 `a1be2a7b60b6651d46bf5e72e3e9fab62069fdb88f371eebcca39b597938021f`；游戏加载 PCK 并显示 `v1.15.3 initializing`；门禁 16/16；GitHub Release `v1.15.3`；用户 2026-11-30 确认游戏内 Mod 信息页并完成 Steam 发布 |
