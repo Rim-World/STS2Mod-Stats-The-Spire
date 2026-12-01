@@ -29,11 +29,11 @@ public static class RunHistoryPatch
     private const string PopupName   = "ModRunHistoryStatsPopup";
     private static bool _replayWindowOpen;
 
-    // 1.15.4: keep the 1.5x font, trim the vertical and side padding.
+    // 1.15.5: keep the font, trim another 20% width and 5% height.
     private const float EntryButtonLeft = 30f;
     private const float EntryButtonTop = 210f;
-    private const float EntryButtonWidth = 280f;
-    private const float EntryButtonHeight = 67.5f;
+    private const float EntryButtonWidth = 224f;
+    private const float EntryButtonHeight = 64f;
     private const int EntryButtonFontSize = 33;
 
     [HarmonyPatch(typeof(NRunHistory), "SelectPlayer")]
