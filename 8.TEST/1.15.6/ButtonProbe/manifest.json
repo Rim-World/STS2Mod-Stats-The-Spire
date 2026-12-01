@@ -1,0 +1,14 @@
+{
+  "id": "sts2_button_probe_1156",
+  "name": "StatsTheSpire Run History Button Probe 1.15.6",
+  "author": "test",
+  "description": "Test-only probe for the third compact run-history statistics button.",
+  "version": "1.15.6",
+  "has_dll": true,
+  "has_pck": false,
+  "affects_gameplay": false,
+  "min_game_version": "0.114.0",
+  "dependencies": [
+    { "id": "sts2_statsthespire_local", "min_version": "1.15.6" }
+  ]
+}

@@ -2,6 +2,18 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.15.6] - 2026-12-01
+
+### Changed
+- The run-history "Run Stats" entry button is now `210×58`, down from `224×64`. Its inner content margin is reduced from `4` to `2`. Font size stays 33, position stays `(30, 210)`, and the label is unchanged.
+- Version updated to 1.15.6 in the assembly, manifest, and settings.
+
+### Verification
+- v0.111.1 and v0.114.0 Release builds: 0 errors, 7 existing nullable warnings; both DLLs are 808,448 bytes and share SHA-256 `a98eae98097f3af68b9eeb4973c2e8c1789edee734cb276bef306601513920be`.
+- v0.114.0 button probe: `pos=(30, 210)`, `size=(210, 58)`, `font=33`, margins `2,2,2,2`; text `195×46` fits inside `206×54`; popup and right window opened; `RESULT PASS`.
+- Release gate: 16/16 PASS; version check: `version-ok 1.15.6`.
+- Clean headless load after probe removal: `v1.15.6 initializing`, `initialized successfully`; no probe loaded.
+
 ## [1.15.5] - 2026-12-01
 
 ### Changed

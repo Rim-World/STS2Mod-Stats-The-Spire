@@ -29,12 +29,13 @@ public static class RunHistoryPatch
     private const string PopupName   = "ModRunHistoryStatsPopup";
     private static bool _replayWindowOpen;
 
-    // 1.15.5: keep the font, trim another 20% width and 5% height.
+    // 1.15.6: user asked for 210x58 and smaller inner margins.
     private const float EntryButtonLeft = 30f;
     private const float EntryButtonTop = 210f;
-    private const float EntryButtonWidth = 224f;
-    private const float EntryButtonHeight = 64f;
+    private const float EntryButtonWidth = 210f;
+    private const float EntryButtonHeight = 58f;
     private const int EntryButtonFontSize = 33;
+    private const int EntryButtonContentMargin = 2;
 
     [HarmonyPatch(typeof(NRunHistory), "SelectPlayer")]
     [HarmonyPostfix]
@@ -154,6 +155,7 @@ public static class RunHistoryPatch
         };
         button.SetMeta(ButtonMeta, true);
         button.AddThemeFontSizeOverride("font_size", EntryButtonFontSize);
+        ApplyContentMargin(button, EntryButtonContentMargin);
 
         // Round 9 round 52: moved from top-right to below the player
         // icon container (top-left area). Anchors top-left with fixed
@@ -167,6 +169,27 @@ public static class RunHistoryPatch
         button.OffsetTop    = EntryButtonTop;
         button.OffsetBottom = EntryButtonTop + EntryButtonHeight;
         return button;
+    }
+
+    /// <summary>
+    /// 1.15.6: copy each button style and shrink its content margin. This keeps
+    /// the native border and colors, and removes the empty padding that would
+    /// otherwise crowd the 33px label in the smaller 210x58 button.
+    /// </summary>
+    private static void ApplyContentMargin(Button button, float margin)
+    {
+        string[] states = { "normal", "hover", "pressed", "disabled", "focus", "hover_pressed" };
+        foreach (string state in states)
+        {
+            StyleBox style = button.GetThemeStylebox(state);
+            if (style == null) continue;
+            var compact = (StyleBox)style.Duplicate();
+            compact.ContentMarginLeft = margin;
+            compact.ContentMarginRight = margin;
+            compact.ContentMarginTop = margin;
+            compact.ContentMarginBottom = margin;
+            button.AddThemeStyleboxOverride(state, compact);
+        }
     }
 
     /// <summary>
