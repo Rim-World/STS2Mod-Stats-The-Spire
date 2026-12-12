@@ -166,7 +166,7 @@ public static partial class L
         ["contrib.help_pet_waste"] = "PetWasted: PV restantes de Nudillos destruidos por Metralla ósea o Sacrificio. Se muestra como una fila roja aparte y se resta de la defensa total.",
         ["contrib.help_energy"] = "EnergyGained: energía extra otorgada (o ahorrada) por la fuente",
         ["contrib.help_heal"] = "HpHealed: PV restaurados realmente, incluida la curación que acompaña a un aumento de PV máx.",
-        ["contrib.help_max_hp"] = "Cambio de PV máx.: cambio real de los PV máx. GainMaxHp también restaura la misma cantidad de PV actuales; el mismo valor puede aparecer en Curación y PV máx. Son dos métricas distintas.",
+        ["contrib.help_max_hp"] = "Cambio de PV máx.: cambio real de los PV máx. Un aumento de PV máx. también restaura la misma cantidad de PV actuales; el mismo valor puede aparecer en Curación y PV máx. Son dos métricas distintas. Las barras verdes muestran un aumento de PV máx.; las rojas, una reducción. Una reducción de PV máx. no cambia los PV actuales salvo que superen el nuevo máximo; en ese caso solo se pierde el exceso.",
         ["contrib.help_draw"] = "CardsDrawn: cartas extra robadas además de las 5 del inicio del turno",
         ["contrib.help_stars"] = "StarsContribution: estrellas obtenidas (Regente) atribuidas a la fuente",
         ["contrib.help_dps"] = "Fila de DPS = daño total infligido ÷ número de turnos",

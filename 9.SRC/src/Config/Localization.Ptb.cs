@@ -167,7 +167,7 @@ public static partial class L
         ["contrib.help_pet_waste"] = "Mascote Desperdiçado: PV restantes de Ostheo destruídos por Fragmentos Ósseos ou Sacrifício. Exibido como uma linha vermelha separada e subtraído da defesa total.",
         ["contrib.help_energy"] = "Energia Obtida: energia extra concedida (ou economizada) pela fonte",
         ["contrib.help_heal"] = "PV Curados: PV realmente restaurados, incluindo a cura que acompanha um aumento de PV Máximos",
-        ["contrib.help_max_hp"] = "Alteração de PV Máximos: alteração real dos PV Máximos. GainMaxHp também restaura a mesma quantidade de PV atuais; o mesmo valor pode aparecer em Cura e PV Máximos. São duas métricas diferentes.",
+        ["contrib.help_max_hp"] = "Alteração de PV Máximos: alteração real dos PV Máximos. Um aumento de PV Máximos também restaura a mesma quantidade de PV atuais; o mesmo valor pode aparecer em Cura e PV Máximos. São duas métricas diferentes. Barras verdes indicam aumento de PV Máximos; barras vermelhas, redução. Reduzir os PV Máximos não altera os PV atuais, a menos que estejam acima do novo limite; nesse caso, apenas o excesso é perdido.",
         ["contrib.help_draw"] = "Cartas Compradas: cartas extras compradas além das 5 do início do turno",
 
         ["contrib.help_stars"] = "Contribuição de Estrelas: estrelas obtidas (O Regente) creditadas à fonte",

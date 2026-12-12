@@ -77,7 +77,7 @@ public partial class ContributionChart : VBoxContainer
     private const int BarCornerRadius = 4;
     private static int _rowCounter; // alternating background rows
 
-    public enum Category { Damage, Defense, Draw, Energy, Stars, Healing, MaxHp }
+    public enum Category { Damage, Defense, Draw, Energy, Stars, Healing }
 
     /// <summary>
     /// Controls how a single row renders for entries that carry both a
@@ -403,9 +403,6 @@ public partial class ContributionChart : VBoxContainer
                 topLevel.Add(item);
             }
         }
-
-        topLevel.RemoveAll(x => x.gain == 0 && x.loss == 0
-            && !subEntries.ContainsKey(x.accum.SourceId));
 
         var sorted = topLevel
             .OrderByDescending(x => x.gain + x.loss + (subEntries.TryGetValue(x.accum.SourceId, out var subs)
@@ -960,6 +957,15 @@ public partial class ContributionChart : VBoxContainer
         {
             var w = maxVal > 0 ? (float)accum.MitigatedByStrReduction / maxVal * barWidth : 0;
             var bar = CreateBar(w, BarHeight, StrReduceBarColor);
+            bar.Position = new Vector2(offset, 0);
+            container.AddChild(bar);
+            offset += w;
+        }
+
+        if (accum.UpgradeBlock > 0)
+        {
+            var w = maxVal > 0 ? (float)accum.UpgradeBlock / maxVal * barWidth : 0;
+            var bar = CreateBar(w, BarHeight, UpgradeBarColor);
             bar.Position = new Vector2(offset, 0);
             container.AddChild(bar);
             offset += w;

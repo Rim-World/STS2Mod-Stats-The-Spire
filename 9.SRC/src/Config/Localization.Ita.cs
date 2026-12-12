@@ -167,7 +167,7 @@ public static partial class L
         ["contrib.help_pet_waste"] = "PetWasted: PV rimanenti di Osty distrutti da Frammenti Ossei o Immolazione. Mostrati come riga rossa separata e sottratti dalla difesa totale.",
         ["contrib.help_energy"] = "EnergyGained: energia extra fornita (o risparmiata) dalla fonte",
         ["contrib.help_heal"] = "HpHealed: PV realmente recuperati, inclusa la cura dovuta a un aumento dei PV massimi",
-        ["contrib.help_max_hp"] = "Variazione PV massimi: variazione effettiva dei PV massimi. GainMaxHp ripristina anche la stessa quantità di PV attuali; lo stesso valore può quindi apparire in Cura e PV massimi. Sono due metriche diverse.",
+        ["contrib.help_max_hp"] = "Variazione PV massimi: variazione effettiva dei PV massimi. Un aumento dei PV massimi ripristina anche la stessa quantità di PV attuali; lo stesso valore può quindi apparire in Cura e PV massimi. Sono due metriche diverse. Le barre verdi indicano un aumento dei PV massimi; quelle rosse una riduzione. Ridurre i PV massimi non cambia i PV attuali, salvo se superano il nuovo massimo; in tal caso si perde solo l'eccesso.",
         ["contrib.help_draw"] = "CardsDrawn: carte extra pescate oltre le 5 di inizio turno",
         ["contrib.help_stars"] = "StarsContribution: stelle ottenute (Regent) attribuite alla fonte",
         ["contrib.help_dps"] = "Riga DPS = TotalDamageDealt ÷ TurnCount",

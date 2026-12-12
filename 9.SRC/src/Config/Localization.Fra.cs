@@ -167,7 +167,7 @@ public static partial class L
         ["contrib.help_pet_waste"] = "Perte du familier : PV restants de Titos détruits par Détonation osseuse ou Sacrifice. Affiché sur une ligne rouge distincte et soustrait de la défense totale.",
         ["contrib.help_energy"] = "Énergie gagnée : énergie supplémentaire accordée (ou économisée) par la source",
         ["contrib.help_heal"] = "Soins : PV réellement restaurés, y compris les soins liés à une augmentation des PV Max",
-        ["contrib.help_max_hp"] = "Variation des PV Max : variation réelle des PV Max. GainMaxHp restaure aussi autant de PV actuels ; la même valeur peut donc apparaître dans Soins et PV Max. Ce sont deux indicateurs différents.",
+        ["contrib.help_max_hp"] = "Variation des PV Max : variation réelle des PV Max. Une hausse des PV Max restaure aussi autant de PV actuels ; la même valeur peut donc apparaître dans Soins et PV Max. Ce sont deux indicateurs différents. Les barres vertes indiquent une hausse des PV Max ; les rouges, une baisse. Une baisse des PV Max ne change pas les PV actuels, sauf s'ils dépassent le nouveau maximum ; seul l'excédent est perdu.",
         ["contrib.help_draw"] = "Pioche : cartes supplémentaires piochées au-delà des 5 de début de tour",
 
         ["contrib.help_stars"] = "Contribution en étoiles : étoiles gagnées (Régent) attribuées à la source",

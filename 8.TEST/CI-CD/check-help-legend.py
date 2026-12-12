@@ -28,7 +28,7 @@ REQUIRED_KEYS = {
     "contrib.help_color_heal",
     "contrib.help_color_sub",
 }
-REQUIRED_METRIC_KEYS = {"contrib.help_upgrade", "contrib.help_sub"}
+REQUIRED_METRIC_KEYS = {"contrib.help_upgrade", "contrib.help_sub", "contrib.help_max_hp"}
 
 EXPECTED_BAR_COLORS = {
     "CardBarColor",

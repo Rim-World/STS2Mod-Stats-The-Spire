@@ -8,7 +8,7 @@
 - The contribution panel now records actual player Max HP gains and losses per source. `MaxHpGained` and `MaxHpLost` are separate from current-HP healing and current-HP loss.
 - Max HP gain is captured on `CreatureCmd.GainMaxHp`; the actual heal remains in `HpHealed` and the same amount is also recorded in `MaxHpGained`. The help text explains that these are two metrics, not duplicate counting.
 - Max HP loss is captured on the version-stable `CreatureCmd.SetMaxHp` exit. Only actual negative deltas for the local player are recorded; initial max HP and positive `GainMaxHp` deltas are ignored.
-- Source context for loss-side relics (`LeafyPoultice`, `SereTalon`, `DistinguishedCape`), `PaperCutsPower`, `NightTerrors`, and `Terminal` was added so those changes are attributed to the correct source instead of `UNTRACKED` or the room.
+- Source context for loss-side relics (`LeafyPoultice`, `SereTalon`), `PaperCutsPower`, `NightTerrors`, and `Terminal` was added so those changes are attributed to the correct source instead of `UNTRACKED` or the room.
 - The run summary chart adds a Max HP section with `+N`, `-N`, or `+N / -M`; it has no percentage and is hidden when there is no change. The help panel adds `contrib.help_max_hp`.
 - All 13 interface languages add `chart.max_hp`, `contrib.help_max_hp`, and updated healing help. `NameLookup` gains power and modifier names for max-HP source rows.
 
@@ -18,13 +18,14 @@
 - Version is now 1.17.0 in the assembly, manifest, settings, and ModConfig.
 
 ### Verification
-- v0.111.1 and v0.115.0 Release builds: 0 errors, 7 existing nullable warnings; both DLLs are 836,096 bytes and share SHA-256 `3e6f8ab7f140c01e67ef5fe7b23040561bda7de911d00fa15d85370bda15659d`.
+- v0.111.1 and v0.115.0 Release builds: 0 errors, 7 existing nullable warnings; both DLLs are 840,192 bytes and share SHA-256 `643dbd93eadf24a3198881105b51988f4b9f22863178901fca0dcf57117587ea`.
 - v0.115.0 targeted probe: `RESULT PASS=15 FAIL=0`; gain `HpHealed=5`, `MaxHpGained=5`; loss without current-HP overflow `MaxHpLost=5`; loss with overflow `MaxHpLost=8` total; chart labels `+5`, `-8`, `+2 / -1`; old contribution JSON loaded 39 sources with new fields defaulting to 0.
 - Persisted `combat_2_1.json`: `PEAR` has `HpHealed=5` and `MaxHpGained=5`; `SERE_TALON` has `MaxHpLost=8`.
 - Help probe: `RESULT PASS rows=15 metrics=3`.
 - All-language probe: `checks=119 RESULT PASS`; 358 keys per language table.
 - Final v0.115.0 load: `v1.17.0 initializing`, `initialized successfully`, no mod-side `InitProfileId` warning; MaxHpGain/MaxHpLoss/PaperCuts/NightTerrors/Terminal patch bindings present.
 - v0.111.1 runtime was not executed in this round; only the Release build was verified.
+- Review follow-up: out-of-combat healing/Max HP changes now mark the live snapshot dirty; help text explains green/red bars and the current-HP rule; the defense bar renders `UpgradeBlock`; release gate covers FileVersion, settings, min game version, and RitsuLib dependency (21/21 PASS).
 
 ## [1.16.0] - 2026-12-13
 

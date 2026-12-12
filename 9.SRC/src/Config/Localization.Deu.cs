@@ -167,7 +167,7 @@ public static partial class L
         ["contrib.help_pet_waste"] = "Begleiter-Verlust: verbleibende Osty-TP, die durch Knochensplitter oder Opfern zerstört wurden. Wird als separate rote Zeile angezeigt und von der Gesamtverteidigung abgezogen.",
         ["contrib.help_energy"] = "Erhaltene Energie: zusätzliche Energie, die die Quelle gewährt (oder eingespart) hat",
         ["contrib.help_heal"] = "Geheilte TP: tatsächlich wiederhergestellte TP, einschließlich der Heilung durch eine Erhöhung der max. TP",
-        ["contrib.help_max_hp"] = "Max.-TP-Änderung: tatsächliche Änderung der max. TP. GainMaxHp stellt auch dieselbe Menge aktueller TP wieder her; derselbe Wert kann daher unter Heilung und Max. TP erscheinen. Es sind zwei verschiedene Metriken.",
+        ["contrib.help_max_hp"] = "Max.-TP-Änderung: tatsächliche Änderung der max. TP. Eine Erhöhung der max. TP stellt auch dieselbe Menge aktueller TP wieder her; derselbe Wert kann daher unter Heilung und Max. TP erscheinen. Es sind zwei verschiedene Metriken. Grüne Balken zeigen einen Gewinn an max. TP, rote Balken einen Verlust. Ein Verlust der max. TP ändert die aktuellen TP nicht, außer sie liegen über dem neuen Maximum; dann geht nur der Überschuss verloren.",
         ["contrib.help_draw"] = "Gezogene Karten: zusätzliche Karten, die über die 5 zu Zugbeginn hinaus gezogen wurden",
 
         ["contrib.help_stars"] = "Sternenbeitrag: verdiente Sterne (Regent), der Quelle zugerechnet",

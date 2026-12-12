@@ -167,7 +167,7 @@ public static partial class L
         ["contrib.help_pet_waste"] = "PetWasted: 뼛조각이나 희생으로 파괴된 골골이의 남은 체력. 별도의 빨간 행으로 표시되며 총 방어에서 차감됩니다.",
         ["contrib.help_energy"] = "EnergyGained: 출처가 추가로 제공(또는 절약)한 에너지",
         ["contrib.help_heal"] = "HpHealed: 실제로 회복한 체력. 최대 체력 증가에 따른 회복도 포함",
-        ["contrib.help_max_hp"] = "최대 체력 증감: 실제 최대 체력 변화. 최대 체력이 증가하면 같은 양의 현재 체력도 회복되므로 같은 수치가 '회복'과 '최대 체력'에 모두 표시됩니다. 서로 다른 지표입니다.",
+        ["contrib.help_max_hp"] = "최대 체력 증감: 실제 최대 체력 변화. 최대 체력이 증가하면 같은 양의 현재 체력도 회복되므로 같은 수치가 '회복'과 '최대 체력'에 모두 표시됩니다. 서로 다른 지표입니다. 초록색 막대는 최대 체력 증가, 빨간색 막대는 최대 체력 감소입니다. 최대 체력이 줄어도 현재 체력이 새 상한을 넘지 않으면 현재 체력은 줄지 않습니다. 넘는 만큼만 줄어듭니다.",
         ["contrib.help_draw"] = "CardsDrawn: 턴 시작 시 5장을 넘겨 추가로 뽑은 카드",
 
         ["contrib.help_stars"] = "StarsContribution: 출처에 귀속되는 별 획득 (리젠트)",

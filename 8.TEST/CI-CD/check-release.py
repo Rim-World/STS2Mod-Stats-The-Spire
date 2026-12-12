@@ -93,15 +93,15 @@ def check_version_sources(version: str) -> None:
         return
 
     csproj = read_text(SRC / "sts2_statsthespire_local.csproj")
-    for tag in ("Version", "AssemblyVersion"):
+    for tag in ("Version", "AssemblyVersion", "FileVersion"):
         match = re.search(rf"<{tag}>([^<]+)</{tag}>", csproj)
         if not match:
             fail(f"csproj missing <{tag}>")
-        elif tag == "AssemblyVersion":
+        elif tag in ("AssemblyVersion", "FileVersion"):
             if match.group(1) != f"{version}.0":
-                fail(f"csproj AssemblyVersion {match.group(1)} != {version}.0")
+                fail(f"csproj {tag} {match.group(1)} != {version}.0")
             else:
-                ok(f"csproj AssemblyVersion {match.group(1)}")
+                ok(f"csproj {tag} {match.group(1)}")
         elif match.group(1) != version:
             fail(f"csproj Version {match.group(1)} != {version}")
         else:
@@ -121,6 +121,12 @@ def check_version_sources(version: str) -> None:
         fail(f"CHANGELOG.md missing heading for {version}")
     else:
         ok(f"CHANGELOG.md heading {version}")
+
+    settings = json.loads(read_text(SRC / "settings.cfg"))
+    if str(settings.get("version")) != version:
+        fail(f"settings.cfg version {settings.get('version')} != {version}")
+    else:
+        ok(f"settings.cfg version {version}")
 
 
 def check_tracked_files() -> None:
@@ -232,6 +238,23 @@ def check_output(version: str, output_arg: str | None) -> None:
         fail("output manifest author is not the required two-line value")
     else:
         ok("output manifest author has two lines")
+
+    if str(manifest.get("min_game_version")) != "0.111.1":
+        fail(f"output manifest min_game_version {manifest.get('min_game_version')} != 0.111.1")
+    else:
+        ok("output manifest min_game_version 0.111.1")
+
+    deps = {str(d.get("id")): str(d.get("min_version")) for d in manifest.get("dependencies", [])}
+    if deps.get("STS2-RitsuLib") != "0.6.21":
+        fail(f"output manifest RitsuLib dependency {deps.get('STS2-RitsuLib')} != 0.6.21")
+    else:
+        ok("output manifest RitsuLib requirement 0.6.21")
+
+    output_settings = json.loads(read_text(output / "settings.cfg"))
+    if str(output_settings.get("version")) != version:
+        fail(f"output settings.cfg version {output_settings.get('version')} != {version}")
+    else:
+        ok(f"output settings.cfg version {version}")
 
     if manifest.get("has_pck") is not True:
         fail("output manifest has_pck is not true")

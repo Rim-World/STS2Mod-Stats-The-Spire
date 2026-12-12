@@ -167,7 +167,7 @@ public static partial class L
         ["contrib.help_pet_waste"] = "Straty chowańca: pozostałe PŻ Kostka zniszczone przez Odłamki kości lub Poświęcenie. Pokazywane jako osobny czerwony wiersz i odejmowane od łącznej obrony.",
         ["contrib.help_energy"] = "Uzyskana energia: dodatkowa energia przyznana (lub zaoszczędzona) przez źródło",
         ["contrib.help_heal"] = "Uleczone PŻ: faktycznie przywrócone PŻ, w tym leczenie towarzyszące wzrostowi maks. PŻ",
-        ["contrib.help_max_hp"] = "Zmiana maks. PŻ: rzeczywista zmiana maks. PŻ. GainMaxHp przywraca też tyle samo bieżących PŻ; ta sama wartość może pojawić się w Leczeniu i Maks. PŻ. To dwa różne wskaźniki.",
+        ["contrib.help_max_hp"] = "Zmiana maks. PŻ: rzeczywista zmiana maks. PŻ. Wzrost maks. PŻ przywraca też tyle samo bieżących PŻ; ta sama wartość może pojawić się w Leczeniu i Maks. PŻ. To dwa różne wskaźniki. Zielone paski oznaczają wzrost maks. PŻ, czerwone — spadek. Spadek maks. PŻ nie zmienia bieżących PŻ, chyba że przekraczają nowy limit; wtedy tracony jest tylko nadmiar.",
         ["contrib.help_draw"] = "Dobrane karty: dodatkowe karty dobrane ponad 5 na początku tury",
 
         ["contrib.help_stars"] = "Wkład gwiazd: gwiazdy zdobyte (Monarcha) zaliczone na konto źródła",

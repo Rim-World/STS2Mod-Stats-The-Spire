@@ -422,9 +422,6 @@ public static class RelicHookContextPatcher
         // lets MaxHpLossPatch attribute the actual max-HP decrease to the relic.
         TryPatch(harmony, typeof(LeafyPoultice), "AfterObtained", prefix, postfix);
         TryPatch(harmony, typeof(SereTalon), "AfterObtained", prefix, postfix);
-        // DistinguishedCape loses 9 MaxHp on v0.111.1 only. The v0.115.0
-        // implementation no longer calls LoseMaxHp; patching it is harmless.
-        TryPatch(harmony, typeof(DistinguishedCape), "AfterObtained", prefix, postfix);
 
         // ── Combat-start power application relics (Catalog §3 Gap #5) ──
         // Apply Strength/Focus inside AfterRoomEntered → power source must be recorded
@@ -2676,12 +2673,6 @@ public static class MaxHpLossPatch
                 fallbackId = "REST_SITE";
                 fallbackType = "rest";
             }
-            else if (room is MerchantRoom)
-            {
-                fallbackId = "MERCHANT";
-                fallbackType = "merchant";
-            }
-
             CombatTracker.Instance.OnMaxHpChanged(delta, fallbackId, fallbackType);
         });
     }

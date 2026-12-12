@@ -20,7 +20,7 @@ Stats the Spire (Local Edition) is a pure offline data analysis tool for Slay th
 
 **Interface Language**
 
-The interface follows the game language and supports 12 interface languages: English; Simplified and Traditional Chinese; Japanese; Korean; German; French; Italian; Spanish; Brazilian Portuguese; Russian; Polish; Indonesian. Turkish, Thai, and Arabic currently use English. Restart the game after changing its language.
+The interface follows the game language and supports 13 interface languages: English; Simplified and Traditional Chinese; Japanese; Korean; German; French; Italian; Spanish (Spain); Spanish (Latin America); Brazilian Portuguese; Russian; Polish; Indonesian. Turkish, Thai, and Arabic currently use English. Restart the game after changing its language.
 
 ### Infomod — In-Run Information
 
@@ -75,7 +75,7 @@ Energy Gained
   Bloodletting x1 ████████████  2  (100%)
 ```
 
-**Run Summary** additionally includes **Healing** and **Max HP** sections. A Max HP increase also restores the same amount of current HP, so the same number appears in both Healing and Max HP; they are different metrics.
+**Max HP** appears in both **This Combat** and **Run Summary** when the current view has a change; **Healing** appears only in **Run Summary**. A Max HP increase also restores the same amount of current HP, so the same number appears in both Healing and Max HP; they are different metrics.
 
 **Highlights**:
 - Cards, relics, potions mixed and sorted together in one chart
@@ -127,10 +127,10 @@ Damage is reduced through five layers, applied in order:
 | **Blue** | Direct damage / direct block |
 | **Purple** | Modifier bonus (Strength, Vulnerable, Dexterity, etc.) |
 | **Orange** | Upgrade bonus (e.g., Armaments upgrading other cards) |
-| **Red** | Self-damage |
+| **Red** | Self-damage / Max HP loss |
 | **Gold bar** | Relic contribution |
 | **Cyan bar** | Potion contribution |
-| **Green bar** | Healing contribution |
+| **Green bar** | Healing contribution / Max HP gain |
 
 ### Global Contribution Summary
 
@@ -184,7 +184,7 @@ RitsuLib provides the settings page. Open it from the main menu, run pause, or c
 
 | Setting | Description |
 |--------|-------------|
-| **Language** | Follows the game and supports 12 interface languages: English; Simplified and Traditional Chinese; Japanese; Korean; German; French; Italian; Spanish; Brazilian Portuguese; Russian; Polish; Indonesian. Turkish, Thai, and Arabic currently use English. Restart the game after changing its language. |
+| **Language** | Follows the game and supports 13 interface languages: English; Simplified and Traditional Chinese; Japanese; Korean; German; French; Italian; Spanish (Spain); Spanish (Latin America); Brazilian Portuguese; Russian; Polish; Indonesian. Turkish, Thai, and Arabic currently use English. Restart the game after changing its language. |
 | **Intent panel scale** | 0.5× to 1.25× |
 | **Feature Toggles** | Enable/disable 8 sub-features |
 | **Contribution panel hotkey** | Default Ctrl+F8; click to record a new shortcut; text input and the developer console suppress it |

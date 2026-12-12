@@ -333,6 +333,12 @@ public sealed class CombatTracker
         };
     }
 
+    private void MarkLiveStateDirty()
+    {
+        _liveSaveDirty = true;
+        ScheduleLiveSave();
+    }
+
     /// <summary>
     /// Force the pending live snapshot to disk. Called at combat end, before
     /// save+quit, and by tests that need deterministic persistence.
@@ -798,7 +804,7 @@ public sealed class CombatTracker
     //   - Explicit cardSourceId arg: next after auto root; caller knows best.
     //   - Orb context: above power for orb passive/evoke damage.
 
-    private (string id, string type) ResolveSource(string? cardSourceId)
+    private (string id, string type) ResolveSource(string? cardSourceId, bool warnIfUnresolved = true)
     {
         // The whole auto-play chain belongs to its root source. This overrides
         // the auto card's own cardSourceId and any nested hook context.
@@ -827,7 +833,8 @@ public sealed class CombatTracker
         if (_activeCardId != null)
             return (_activeCardId, "card");
         // No context found
-        Godot.GD.Print($"[CommunityStats] WARN ResolveSource: no active context, using UNTRACKED");
+        if (warnIfUnresolved)
+            Godot.GD.Print($"[CommunityStats] WARN ResolveSource: no active context, using UNTRACKED");
         return ("UNTRACKED", "untracked");
     }
 
@@ -2164,6 +2171,9 @@ public sealed class CombatTracker
             // Outside combat (rest site, events, merchant, floor regen)
             // Write directly to run-level aggregator.
             RunContributionAggregator.Instance.AddHealing(sourceId, sourceType, amount);
+            // Outside combat there is no card-play event to mark the live
+            // snapshot dirty; do it here so Save & Quit keeps this change.
+            MarkLiveStateDirty();
         }
     }
 
@@ -2177,7 +2187,8 @@ public sealed class CombatTracker
     public void OnMaxHpChanged(int delta, string? fallbackId = null, string? fallbackType = null)
     {
         if (delta == 0) return;
-        var (sourceId, sourceType) = ResolveSource(null);
+        var (sourceId, sourceType) = ResolveSource(null,
+            warnIfUnresolved: fallbackId == null);
         if (sourceId == "UNTRACKED" && fallbackId != null)
         {
             sourceId = fallbackId;
@@ -2197,6 +2208,7 @@ public sealed class CombatTracker
         else
         {
             RunContributionAggregator.Instance.AddMaxHpChange(sourceId, sourceType, gained, lost);
+            MarkLiveStateDirty();
         }
     }
 
