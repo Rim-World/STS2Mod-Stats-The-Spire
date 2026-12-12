@@ -1,0 +1,14 @@
+{
+  "id": "sts2_help_probe_1160",
+  "name": "StatsTheSpire Help Legend Probe 1.16.0",
+  "author": "test",
+  "description": "Test-only probe for the contribution help legend.",
+  "version": "1.16.0",
+  "has_dll": true,
+  "has_pck": false,
+  "affects_gameplay": false,
+  "min_game_version": "0.115.0",
+  "dependencies": [
+    { "id": "sts2_statsthespire_local", "min_version": "1.16.0" }
+  ]
+}

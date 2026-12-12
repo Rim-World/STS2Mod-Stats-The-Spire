@@ -2,7 +2,7 @@
 
 Slay the Spire 2 的纯离线统计 Mod。显示战斗贡献、个人生涯统计、怪物意图状态机、药水/卡牌掉落概率、问号房间概率与商店价格。
 
-本仓库是基于作者公开源码的维护分支，按 MIT License 发布，许可证全文见 `LICENSE`。同一 DLL 目标兼容游戏 v0.111.1 与 v0.114.0；v0.113.1 只保留历史记录，不属于当前验收基线。本 Mod 代码不联网、不上传数据、不修改游戏平衡；硬依赖 RitsuLib 自身可能发送遥测。
+本仓库是基于作者公开源码的维护分支，按 MIT License 发布，许可证全文见 `LICENSE`。同一 DLL 目标兼容游戏 v0.111.1 与 v0.115.0；v0.113.1 与 v0.114.0 只保留历史记录，不属于当前验收基线。本 Mod 代码不联网、不上传数据、不修改游戏平衡；硬依赖 RitsuLib 自身可能发送遥测。
 
 ## 功能
 
@@ -22,7 +22,7 @@ Slay the Spire 2 的纯离线统计 Mod。显示战斗贡献、个人生涯统�
 - .NET SDK 9.0
 - Slay the Spire 2 安装目录
 - 游戏自带 `data_sts2_windows_x86_64` 下的 `sts2.dll`、`GodotSharp.dll`、`0Harmony.dll`
-- NuGet 包 `STS2.RitsuLib.Compat.0.111.0 0.6.16`（`dotnet restore` 自动获取）
+- NuGet 包 `STS2.RitsuLib.Compat.0.111.0 0.6.21`（`dotnet restore` 自动获取）
 
 ```bash
 dotnet build sts2_statsthespire_local.csproj -c Debug -p:STS2GameDir="<Slay the Spire 2 安装目录>"
@@ -56,8 +56,9 @@ dotnet build sts2_statsthespire_local.csproj -c Debug -p:STS2GameDir="<Slay the 
 
 ## 兼容性
 
-- 单一构建：同一个 `sts2_statsthespire_local.dll` 目标兼容 v0.111.1 与 v0.114.0。
-- 源码已通过 v0.111.1 与 v0.114.0 的 `sts2.dll` 编译；1.13.1 也曾通过 v0.113.1 编译，该结果只作为历史记录。
+- 单一构建：同一个 `sts2_statsthespire_local.dll` 目标兼容 v0.111.1 与 v0.115.0。
+- 源码已通过 v0.111.1 与 v0.115.0 的 `sts2.dll` 编译；1.13.1 也曾通过 v0.113.1 编译，该结果只作为历史记录。
+- 1.16.0 适配 v0.115.0 与 RitsuLib 0.6.21；启动历史预加载等待 profile 就绪；贡献面板 `?` 帮助补齐 15 类条色、升级加成与子条说明；13 套界面语言键完整。
 - 1.15.2 将战斗贡献面板自动打开默认值改为关闭；一般更新不覆盖用户设置；本机偏好按用户明确要求重置为默认值。
 - 1.15.1 精简设置页语言说明，删除语言数量与语言名单；当时战斗贡献面板自动打开默认开启。
 - 1.15.0 新增 11 套界面语言，专名读取游戏 v0.114.0 官方本地化表；土耳其语、泰语、阿拉伯语回退英语；119 项全语言探针、11 张 2560×1440 截图、双版本构建与安装加载通过。

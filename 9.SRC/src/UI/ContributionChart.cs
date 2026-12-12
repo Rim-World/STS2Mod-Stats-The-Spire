@@ -14,20 +14,20 @@ namespace CommunityStats.UI;
 public partial class ContributionChart : VBoxContainer
 {
     // ── Palette (cohesive cool-tone deck with warm accents) ─────
-    private static readonly Color CardBarColor    = new(0.36f, 0.58f, 0.95f); // sky blue
-    private static readonly Color RelicBarColor   = new(0.95f, 0.78f, 0.30f); // saturated gold
-    private static readonly Color PotionBarColor  = new(0.25f, 0.85f, 0.65f); // teal
-    private static readonly Color PetBarColor     = new(0.55f, 0.85f, 0.55f); // light green (Osty/Wuppy)
-    private static readonly Color PetWasteBarColor = new(0.75f, 0.28f, 0.28f); // dark red (wasted pet HP)
-    private static readonly Color AttrBarColor    = new(0.55f, 0.78f, 1.00f); // pale blue
-    private static readonly Color ModifierBarColor= new(0.74f, 0.55f, 0.95f); // lavender
-    private static readonly Color MitigateBarColor= new(0.40f, 0.82f, 0.55f); // emerald
-    private static readonly Color StrReduceBarColor = new(0.95f, 0.55f, 0.25f); // orange
-    private static readonly Color StarBarColor    = new(1.00f, 0.86f, 0.35f); // bright gold
-    private static readonly Color SelfDmgBarColor = new(0.92f, 0.30f, 0.25f); // red
-    private static readonly Color HealBarColor    = new(0.30f, 0.92f, 0.40f); // bright green
-    private static readonly Color UpgradeBarColor = new(0.95f, 0.65f, 0.20f); // amber
-    private static readonly Color SubBarColor     = new(0.42f, 0.62f, 0.82f, 0.65f); // dimmed blue
+    internal static readonly Color CardBarColor    = new(0.36f, 0.58f, 0.95f); // sky blue
+    internal static readonly Color RelicBarColor   = new(0.95f, 0.78f, 0.30f); // saturated gold
+    internal static readonly Color PotionBarColor  = new(0.25f, 0.85f, 0.65f); // teal
+    internal static readonly Color PetBarColor     = new(0.55f, 0.85f, 0.55f); // light green (Osty/Wuppy)
+    internal static readonly Color PetWasteBarColor = new(0.75f, 0.28f, 0.28f); // dark red (wasted pet HP)
+    internal static readonly Color AttrBarColor    = new(0.55f, 0.78f, 1.00f); // pale blue
+    internal static readonly Color ModifierBarColor= new(0.74f, 0.55f, 0.95f); // lavender
+    internal static readonly Color MitigateBarColor= new(0.40f, 0.82f, 0.55f); // emerald
+    internal static readonly Color StrReduceBarColor = new(0.95f, 0.55f, 0.25f); // orange
+    internal static readonly Color StarBarColor    = new(1.00f, 0.86f, 0.35f); // bright gold
+    internal static readonly Color SelfDmgBarColor = new(0.92f, 0.30f, 0.25f); // red
+    internal static readonly Color HealBarColor    = new(0.30f, 0.92f, 0.40f); // bright green
+    internal static readonly Color UpgradeBarColor = new(0.95f, 0.65f, 0.20f); // amber
+    internal static readonly Color SubBarColor     = new(0.42f, 0.62f, 0.82f, 0.65f); // dimmed blue
     private static readonly Color HeaderColor     = new("#EFC851"); // gold accent (default, overridden per section)
     // Per-section header colors
     private static readonly Color DamageHeaderColor  = new("#FF4444"); // red
@@ -40,6 +40,29 @@ public partial class ContributionChart : VBoxContainer
     private static readonly Color RowAlt          = new(1f, 1f, 1f, 0.025f);
     private static readonly Color BarTrackColor   = new(1f, 1f, 1f, 0.06f);
     private static readonly Color BarBorderColor  = new(0f, 0f, 0f, 0.35f);
+
+    /// <summary>
+    /// Single source of truth for the help legend. Every bar colour the chart
+    /// can draw must appear here; the help panel renders this list directly.
+    /// </summary>
+    internal static readonly (Color Color, string Key)[] HelpLegend =
+    {
+        (CardBarColor,       "contrib.help_color_card"),
+        (RelicBarColor,      "contrib.help_color_relic"),
+        (PotionBarColor,     "contrib.help_color_potion"),
+        (PetBarColor,        "contrib.help_color_pet"),
+        (ModifierBarColor,   "contrib.help_color_modifier"),
+        (AttrBarColor,       "contrib.help_color_attributed"),
+        (AttrBarColor,       "contrib.help_color_buff"),
+        (MitigateBarColor,   "contrib.help_color_mitigate"),
+        (StrReduceBarColor,  "contrib.help_color_strdown"),
+        (SelfDmgBarColor,    "contrib.help_color_self"),
+        (PetWasteBarColor,   "contrib.help_color_pet_waste"),
+        (UpgradeBarColor,    "contrib.help_color_upgrade"),
+        (StarBarColor,       "contrib.help_color_star"),
+        (HealBarColor,       "contrib.help_color_heal"),
+        (SubBarColor,        "contrib.help_color_sub"),
+    };
 
     private const int MaxBarsPerSection = 10;
     private const float BarHeight = 22f;

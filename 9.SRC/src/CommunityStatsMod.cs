@@ -6,6 +6,7 @@ using CommunityStats.Util;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Modding;
+using MegaCrit.Sts2.Core.Saves;
 
 namespace CommunityStats;
 
@@ -39,16 +40,14 @@ public static class CommunityStatsMod
         ContributionRetention.ScheduleStartupPrune();
 
         // Pre-warm the in-memory career-stats cache from disk so the very first
-        // 百科大全 → 角色数据 page open shows data instantly.
+        // 百科大全 → 角色数据 page open shows data instantly. This reads only
+        // our own cache file; it does not touch SaveManager.
         Safe.Run(() => Collection.RunHistoryAnalyzer.Instance.GetCached(null));
 
-        // Kick off a background full LoadAllAsync so the per-card / per-relic
-        // bundles (LocalCards / LocalRelics) get populated.
-        Safe.RunAsync(async () =>
-        {
-            try { await Collection.RunHistoryAnalyzer.Instance.LoadAllAsync(null); }
-            catch (Exception ex) { Safe.Warn($"Startup LoadAllAsync failed: {ex.Message}"); }
-        });
+        // A full history load needs SaveManager.InitProfileId, which NGame calls
+        // after mod initialization. Wait for it instead of triggering the
+        // "InitProfileId must be called" warning and an empty failed snapshot.
+        Safe.RunAsync(WarmHistoryAfterProfileAsync);
 
         // Load saved filter settings
         Safe.Run(() =>
@@ -97,6 +96,46 @@ public static class CommunityStatsMod
         Safe.Run(() => RegisterHotkeys());
 
         Safe.Info("Stats the Spire initialized successfully");
+    }
+
+    /// <summary>
+    /// Wait for SaveManager to initialize the active profile, then build the
+    /// full career snapshot. The UI keeps its own retry path if the wait times
+    /// out, so a slow cloud sync never blocks startup forever.
+    /// </summary>
+    private static async Task WarmHistoryAfterProfileAsync()
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(60);
+        while (!IsProfileReady() && DateTime.UtcNow < deadline)
+            await Task.Delay(100);
+
+        if (!IsProfileReady())
+        {
+            Safe.Warn("[Startup] SaveManager profile not initialized; history preload skipped; UI will retry.");
+            return;
+        }
+
+        Safe.Info("[Startup] profile ready; loading run history snapshot");
+        try
+        {
+            await Collection.RunHistoryAnalyzer.Instance.LoadAllAsync(null);
+        }
+        catch (Exception ex)
+        {
+            Safe.Warn($"Startup LoadAllAsync failed: {ex.Message}");
+        }
+    }
+
+    private static bool IsProfileReady()
+    {
+        try
+        {
+            return SaveManager.Instance?.IsProfileInitialized == true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private static void TryInstall(string name, Action action)

@@ -1,0 +1,11 @@
+{
+  "id": "stats_autoslay_gate_1152",
+  "name": "Stats the Spire AutoSlay Test Gate 1.15.2",
+  "author": "local-test",
+  "description": "Test-only: forces NGame.IsReleaseGame() false for --autoslay on v0.114.0.",
+  "version": "1.15.2",
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": false,
+  "dependencies": []
+}

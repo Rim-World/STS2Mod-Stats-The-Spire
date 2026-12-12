@@ -2,6 +2,24 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.16.0] - 2026-12-13
+
+### Changed
+- Added support for Slay the Spire 2 v0.115.0. The active compatibility baseline is now v0.111.1 and v0.115.0; v0.113.1 and v0.114.0 are historical.
+- Upgraded the RitsuLib compile dependency and manifest minimum to `0.6.21`.
+- Startup now waits for `SaveManager.IsProfileInitialized` before loading the full run-history snapshot. The old path triggered `InitProfileId must be called on SaveManager!` during mod initialization.
+- The contribution panel `?` help legend now covers every bar colour: card, relic, potion, pet, modifier, attributed damage, buff mitigation, debuff mitigation, enemy strength reduction, self damage, pet waste, upgrade bonus, stars, healing, and generated/transformed sub-bars.
+- Added help definitions for upgrade damage/block and generated/transformed sub-bars in all 13 interface languages.
+- Legend colours now come directly from `ContributionChart.HelpLegend`; the help panel no longer duplicates colour constants.
+
+### Verification
+- v0.111.1 and v0.115.0 Release builds: 0 errors, 7 existing nullable warnings; both DLLs are 820,224 bytes and share SHA-256 `4982ac6504970047a5f4df7dd10f5c0cf89c41e67d1df195d824b775df2c3846`.
+- v0.115.0 load: `v1.16.0 initializing`, settings page registered, 34 Fool hooks installed, 89 patches applied; no `InitProfileId` warning from this mod; profile-ready history load returned 236 files.
+- v0.115.0 full AutoSlayer seed 71401: victory, Defect, 3/3 acts, floor 49, 28 combat files, 57 summary sources. Save comparison: 28/28 combat floors, 43/43 combat healing, 260/260 shop gold.
+- Help probe on v0.115.0: `RESULT PASS rows=15 metrics=2`.
+- Static legend gate: `PASS legend_rows=15 bar_colors=14 languages=13`.
+- v0.111.1 runtime launch: not verified; only the Release build was verified in this round.
+
 ## [1.15.6] - 2026-12-01
 
 ### Changed
