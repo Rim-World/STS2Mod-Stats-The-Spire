@@ -24,7 +24,7 @@
 - Help probe: `RESULT PASS rows=15 metrics=3`.
 - All-language probe: `checks=119 RESULT PASS`; 358 keys per language table.
 - Final v0.115.0 load: `v1.17.0 initializing`, `initialized successfully`, no mod-side `InitProfileId` warning; MaxHpGain/MaxHpLoss/PaperCuts/NightTerrors/Terminal patch bindings present.
-- v0.111.1 runtime was not executed in this round; only the Release build was verified.
+- v0.111.1 runtime: full AutoSlayer seed 71501 (Defect, A10, 49 floors, 29 combat files, 52 sources); Max HP gain `10` matched the run save `10`; loss `0/0`. Targeted probe `PASS=15 FAIL=0`; help probe `rows=15 metrics=3`; clean load reached `profile ready` with no mod-side `InitProfileId` warning. The run history has 30 combat rooms; floor 38 event `BATTLEWORN_DUMMY_EVENT_V2_ENCOUNTER` is still not written, matching the known event-combat gap.
 - Review follow-up: out-of-combat healing/Max HP changes now mark the live snapshot dirty; help text explains green/red bars and the current-HP rule; the defense bar renders `UpgradeBlock`; release gate covers FileVersion, settings, min game version, and RitsuLib dependency (21/21 PASS).
 
 ## [1.16.0] - 2026-12-13
