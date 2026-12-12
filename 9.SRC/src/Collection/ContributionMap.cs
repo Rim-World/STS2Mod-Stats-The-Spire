@@ -22,6 +22,10 @@ public class ContributionAccum
     public int CardsDrawn { get; set; }
     public int EnergyGained { get; set; }
     public int HpHealed { get; set; }
+    /// <summary>Actual player MaxHp increase. GainMaxHp also heals, so the same amount can appear in HpHealed.</summary>
+    public int MaxHpGained { get; set; }
+    /// <summary>Actual player MaxHp decrease. This is separate from current-HP loss.</summary>
+    public int MaxHpLost { get; set; }
     public int StarsContribution { get; set; }       // stars gained or saved (VoidForm cost reduction)
     public int MitigatedByStrReduction { get; set; } // damage prevented by reducing enemy strength
     public int SelfDamage { get; set; }              // HP lost from self-damage cards (negative defense)
@@ -52,6 +56,8 @@ public class ContributionAccum
         CardsDrawn += other.CardsDrawn;
         EnergyGained += other.EnergyGained;
         HpHealed += other.HpHealed;
+        MaxHpGained += other.MaxHpGained;
+        MaxHpLost += other.MaxHpLost;
         StarsContribution += other.StarsContribution;
         MitigatedByStrReduction += other.MitigatedByStrReduction;
         SelfDamage += other.SelfDamage;

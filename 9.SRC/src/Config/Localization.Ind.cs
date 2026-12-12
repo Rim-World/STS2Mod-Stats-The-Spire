@@ -19,6 +19,7 @@ public static partial class L
         ["chart.energy"] = "Energi Diperoleh",
         ["chart.stars"] = "Bintang",
         ["chart.healing"] = "Penyembuhan",
+        ["chart.max_hp"] = "HP Maksimal",
         ["chart.none"] = "  (tidak ada)",
         ["chart.self_damage_suffix"] = "kerusakan diri",
         ["chart.pet_wasted_suffix"] = "peliharaan terbuang",
@@ -115,6 +116,7 @@ public static partial class L
         ["source.event_prefix"] = "[E] ",
         ["source.merchant"] = "Pedagang",
         ["source.floor_regen"] = "Pemulihan Lantai {0}",
+
         ["source.forge_base"] = "Tempa Dasar",
         ["source.forge_furnace"] = "Tempa (Tungku)",
         ["source.forge_bulwark"] = "Tempa (Benteng)",
@@ -164,8 +166,10 @@ public static partial class L
         ["contrib.help_pet"] = "PetAbsorbed: HP yang benar-benar hilang oleh Osty atau Wuppy untuk menyerap kerusakan bagi pemain; kerusakan yang diblokir dan kelebihan kerusakan tidak dihitung.",
         ["contrib.help_pet_waste"] = "PetWasted: sisa HP Osty yang dihancurkan oleh Kepingan Tulang atau Korbankan. Ditampilkan sebagai baris merah terpisah dan dikurangkan dari total pertahanan.",
         ["contrib.help_energy"] = "EnergyGained: energi tambahan yang diberikan (atau dihemat) oleh sumber",
-        ["contrib.help_heal"] = "HpHealed: HP yang dipulihkan atau HP Maks yang diperoleh, dikreditkan ke sumber",
+        ["contrib.help_heal"] = "HpHealed: HP yang benar-benar dipulihkan, termasuk pemulihan dari kenaikan HP Maksimal",
+        ["contrib.help_max_hp"] = "Perubahan HP Maksimal: perubahan HP Maksimal sebenarnya. GainMaxHp juga memulihkan HP saat ini dalam jumlah yang sama; nilai yang sama dapat muncul di Penyembuhan dan HP Maksimal. Ini dua metrik berbeda.",
         ["contrib.help_draw"] = "CardsDrawn: kartu tambahan yang diambil di luar 5 kartu awal giliran",
+
         ["contrib.help_stars"] = "StarsContribution: bintang yang diperoleh (Regent) dikreditkan ke sumber",
         ["contrib.help_dps"] = "Baris DPS = TotalDamageDealt ÷ TurnCount",
         ["contrib.help_pct"] = "% per baris = kontribusi sumber ÷ total kontribusi positif bagian itu",

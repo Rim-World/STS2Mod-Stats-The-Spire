@@ -19,6 +19,7 @@ public static partial class L
         ["chart.energy"] = "Uzyskana energia",
         ["chart.stars"] = "Gwiazdy",
         ["chart.healing"] = "Leczenie",
+        ["chart.max_hp"] = "Maks. PŻ",
         ["chart.none"] = "  (brak)",
         ["chart.self_damage_suffix"] = "obrażenia własne",
         ["chart.pet_wasted_suffix"] = "straty chowańca",
@@ -115,6 +116,7 @@ public static partial class L
         ["source.event_prefix"] = "[W] ",
         ["source.merchant"] = "Handlarz",
         ["source.floor_regen"] = "Regeneracja na piętrze {0}",
+
         ["source.forge_base"] = "Podstawowe kucie",
         ["source.forge_furnace"] = "Kucie (Kuźnia)",
         ["source.forge_bulwark"] = "Kucie (Bastion)",
@@ -164,8 +166,10 @@ public static partial class L
         ["contrib.help_pet"] = "Pochłonięte przez chowańca: PŻ faktycznie utracone przez Kostka lub Glutka, aby pochłonąć obrażenia za gracza; zablokowane obrażenia i nadmiar są wyłączone.",
         ["contrib.help_pet_waste"] = "Straty chowańca: pozostałe PŻ Kostka zniszczone przez Odłamki kości lub Poświęcenie. Pokazywane jako osobny czerwony wiersz i odejmowane od łącznej obrony.",
         ["contrib.help_energy"] = "Uzyskana energia: dodatkowa energia przyznana (lub zaoszczędzona) przez źródło",
-        ["contrib.help_heal"] = "Uleczone PŻ: przywrócone PŻ lub zdobyte maks. PŻ zaliczone na konto źródła",
+        ["contrib.help_heal"] = "Uleczone PŻ: faktycznie przywrócone PŻ, w tym leczenie towarzyszące wzrostowi maks. PŻ",
+        ["contrib.help_max_hp"] = "Zmiana maks. PŻ: rzeczywista zmiana maks. PŻ. GainMaxHp przywraca też tyle samo bieżących PŻ; ta sama wartość może pojawić się w Leczeniu i Maks. PŻ. To dwa różne wskaźniki.",
         ["contrib.help_draw"] = "Dobrane karty: dodatkowe karty dobrane ponad 5 na początku tury",
+
         ["contrib.help_stars"] = "Wkład gwiazd: gwiazdy zdobyte (Monarcha) zaliczone na konto źródła",
         ["contrib.help_dps"] = "Wiersz DPS = łączne zadane obrażenia ÷ liczba tur",
         ["contrib.help_pct"] = "Procent w wierszu = wkład źródła ÷ suma dodatnich wkładów tej sekcji",

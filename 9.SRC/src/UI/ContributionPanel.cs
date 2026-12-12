@@ -350,6 +350,7 @@ public partial class ContributionPanel : PanelContainer
         v.AddChild(NewLabel(L.Get("contrib.help_energy"),     Cream, 11));
         v.AddChild(NewLabel(L.Get("contrib.help_upgrade"),    Cream, 11));
         v.AddChild(NewLabel(L.Get("contrib.help_heal"),       Cream, 11));
+        v.AddChild(NewLabel(L.Get("contrib.help_max_hp"),     Cream, 11));
         v.AddChild(NewLabel(L.Get("contrib.help_draw"),       Cream, 11));
         v.AddChild(NewLabel(L.Get("contrib.help_stars"),      Cream, 11));
         v.AddChild(NewLabel(L.Get("contrib.help_sub"),        Cream, 11));

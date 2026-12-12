@@ -19,6 +19,7 @@ public static partial class L
         ["chart.energy"] = "獲得エナジー",
         ["chart.stars"] = "スター",
         ["chart.healing"] = "回復",
+        ["chart.max_hp"] = "最大HP",
         ["chart.none"] = "  (なし)",
         ["chart.self_damage_suffix"] = "自傷",
         ["chart.pet_wasted_suffix"] = "ペット浪費",
@@ -115,6 +116,7 @@ public static partial class L
         ["source.event_prefix"] = "[イベント] ",
         ["source.merchant"] = "商人",
         ["source.floor_regen"] = "{0}階の回復",
+
         ["source.forge_base"] = "基本鍛造",
         ["source.forge_furnace"] = "鍛造（溶鉱炉）",
         ["source.forge_bulwark"] = "鍛造（城壁）",
@@ -164,8 +166,10 @@ public static partial class L
         ["contrib.help_pet"] = "ペット吸収: オスティやワッピーがプレイヤーのダメージを吸収するために実際に失ったHP。ブロック分と超過ダメージは除外されます。",
         ["contrib.help_pet_waste"] = "ペット浪費: 骨の破片や生贄で破壊されたオスティの残りHP。別の赤い行で表示され、総防御から差し引かれます。",
         ["contrib.help_energy"] = "獲得エナジー: ソースが付与（または節約）した追加エナジー",
-        ["contrib.help_heal"] = "HP回復: ソースに帰属するHP回復または最大HP増加",
+        ["contrib.help_heal"] = "HP回復: 実際に回復したHP。最大HP増加に伴う回復も含む",
+        ["contrib.help_max_hp"] = "最大HP増減: 実際の最大HP変化。最大HPが増えると同量の現在HPも回復するため、同じ数値が「回復」と「最大HP」の両方に表示されます。これは別の指標です。",
         ["contrib.help_draw"] = "カードドロー: ターン開始時の5枚を超えて引いたカード",
+
         ["contrib.help_stars"] = "スター獲得: ソースに帰属する獲得スター（リージェント）",
         ["contrib.help_dps"] = "DPS行 = 総与ダメージ ÷ ターン数",
         ["contrib.help_pct"] = "各行の% = ソースの貢献 ÷ そのセクションの正の貢献合計",

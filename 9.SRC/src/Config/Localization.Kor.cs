@@ -19,6 +19,7 @@ public static partial class L
         ["chart.energy"] = "에너지 획득",
         ["chart.stars"] = "별",
         ["chart.healing"] = "회복",
+        ["chart.max_hp"] = "최대 체력",
         ["chart.none"] = "  (없음)",
         ["chart.self_damage_suffix"] = "자체 피해",
         ["chart.pet_wasted_suffix"] = "펫 손실",
@@ -115,6 +116,7 @@ public static partial class L
         ["source.event_prefix"] = "[이벤트] ",
         ["source.merchant"] = "상인",
         ["source.floor_regen"] = "{0}층 회복",
+
         ["source.forge_base"] = "기본 단조",
         ["source.forge_furnace"] = "단조 (용광로)",
         ["source.forge_bulwark"] = "단조 (보루)",
@@ -164,8 +166,10 @@ public static partial class L
         ["contrib.help_pet"] = "PetAbsorbed: 골골이나 워피가 플레이어 대신 피해를 흡수하며 실제로 잃은 체력. 방어도로 막은 피해와 초과 피해는 제외됩니다.",
         ["contrib.help_pet_waste"] = "PetWasted: 뼛조각이나 희생으로 파괴된 골골이의 남은 체력. 별도의 빨간 행으로 표시되며 총 방어에서 차감됩니다.",
         ["contrib.help_energy"] = "EnergyGained: 출처가 추가로 제공(또는 절약)한 에너지",
-        ["contrib.help_heal"] = "HpHealed: 출처에 귀속되는 체력 회복 또는 최대 체력 증가",
+        ["contrib.help_heal"] = "HpHealed: 실제로 회복한 체력. 최대 체력 증가에 따른 회복도 포함",
+        ["contrib.help_max_hp"] = "최대 체력 증감: 실제 최대 체력 변화. 최대 체력이 증가하면 같은 양의 현재 체력도 회복되므로 같은 수치가 '회복'과 '최대 체력'에 모두 표시됩니다. 서로 다른 지표입니다.",
         ["contrib.help_draw"] = "CardsDrawn: 턴 시작 시 5장을 넘겨 추가로 뽑은 카드",
+
         ["contrib.help_stars"] = "StarsContribution: 출처에 귀속되는 별 획득 (리젠트)",
         ["contrib.help_dps"] = "DPS 행 = 총 가한 피해 ÷ 턴 수",
         ["contrib.help_pct"] = "행별 % = 출처 기여분 ÷ 해당 항목의 총 양수 기여분",

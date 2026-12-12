@@ -465,6 +465,8 @@ public static class ContributionPersistence
         CardsDrawn = a.CardsDrawn,
         EnergyGained = a.EnergyGained,
         HpHealed = a.HpHealed,
+        MaxHpGained = a.MaxHpGained,
+        MaxHpLost = a.MaxHpLost,
         StarsContribution = a.StarsContribution,
         OriginSourceId = a.OriginSourceId,
     };
@@ -518,6 +520,8 @@ public static class ContributionPersistence
             CardsDrawn = d.CardsDrawn,
             EnergyGained = d.EnergyGained,
             HpHealed = d.HpHealed,
+            MaxHpGained = d.MaxHpGained,
+            MaxHpLost = d.MaxHpLost,
             StarsContribution = d.StarsContribution,
             OriginSourceId = d.OriginSourceId,
         };
@@ -603,6 +607,8 @@ public static class ContributionPersistence
         public int CardsDrawn { get; set; }
         public int EnergyGained { get; set; }
         public int HpHealed { get; set; }
+        public int MaxHpGained { get; set; }
+        public int MaxHpLost { get; set; }
         public int StarsContribution { get; set; }
         public string? OriginSourceId { get; set; }
     }

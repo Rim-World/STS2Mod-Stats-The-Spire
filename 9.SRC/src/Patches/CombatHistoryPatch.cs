@@ -14,6 +14,7 @@ using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.Models.Monsters;
+using MegaCrit.Sts2.Core.Models.Modifiers;
 using MegaCrit.Sts2.Core.Models.Orbs;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Models.Relics;
@@ -415,6 +416,15 @@ public static class RelicHookContextPatcher
         TryPatch(harmony, typeof(EternalFeather), "AfterRoomEntered", prefix, postfix);
         TryPatch(harmony, typeof(ChosenCheese), "AfterCombatEnd", prefix, postfix);
         TryPatch(harmony, typeof(DragonFruit), "AfterGoldGained", prefix, postfix);
+
+        // ── Relics that LOSE MaxHp on pickup ──
+        // These call CreatureCmd.LoseMaxHp inside AfterObtained. The context
+        // lets MaxHpLossPatch attribute the actual max-HP decrease to the relic.
+        TryPatch(harmony, typeof(LeafyPoultice), "AfterObtained", prefix, postfix);
+        TryPatch(harmony, typeof(SereTalon), "AfterObtained", prefix, postfix);
+        // DistinguishedCape loses 9 MaxHp on v0.111.1 only. The v0.115.0
+        // implementation no longer calls LoseMaxHp; patching it is harmless.
+        TryPatch(harmony, typeof(DistinguishedCape), "AfterObtained", prefix, postfix);
 
         // ── Combat-start power application relics (Catalog §3 Gap #5) ──
         // Apply Strength/Focus inside AfterRoomEntered → power source must be recorded
@@ -2513,9 +2523,10 @@ public static class EnergyCostSetterTagPatch
 }
 
 // ═══════════════════════════════════════════════════════════
-// NEW-3: Max HP Gain as Healing
-// GainMaxHp increases are recorded as HpHealed.
-// Uses context flag to suppress the internal Heal call from double-counting.
+// Max HP Gain
+// GainMaxHp increases are recorded as HpHealed (actual heal) and
+// MaxHpGained (actual max-HP delta). The context flag suppresses the
+// internal Heal call so HpHealed is not counted twice.
 // ═══════════════════════════════════════════════════════════
 
 [HarmonyPatch]
@@ -2595,12 +2606,155 @@ public static class MaxHpGainPatch
                     fallbackId = "REST_SITE";
                     fallbackType = "rest";
                 }
+                else if (room is MerchantRoom)
+                {
+                    fallbackId = "MERCHANT";
+                    fallbackType = "merchant";
+                }
             }
 
-            // Record max HP gain as healing contribution
+            // MaxHp gain also heals. Keep the actual heal in HpHealed and
+            // record the max-HP delta separately; these are two metrics.
             CombatTracker.Instance.OnHealingReceived(actualGain, fallbackId, fallbackType);
+            CombatTracker.Instance.OnMaxHpChanged(actualGain, fallbackId, fallbackType);
         });
     }
+}
+
+// ═══════════════════════════════════════════════════════════
+// Max HP loss tracking
+// Patches the shared CreatureCmd.SetMaxHp exit so one implementation works
+// on v0.111.1 (LoseMaxHp(..., bool)) and v0.115.0 (LoseMaxHp(..., CardModel?)).
+// Only negative actual deltas are recorded; initial max-HP creation and
+// GainMaxHp are positive and are ignored here.
+// ═══════════════════════════════════════════════════════════
+
+[HarmonyPatch]
+public static class MaxHpLossPatch
+{
+    [HarmonyPatch(typeof(CreatureCmd), nameof(CreatureCmd.SetMaxHp),
+        new Type[] { typeof(Creature), typeof(decimal) })]
+    [HarmonyPrefix]
+    public static void BeforeSetMaxHp(Creature creature, out int __state)
+    {
+        __state = 0;
+        try
+        {
+            if (creature != null && creature.IsPlayer
+                && CombatHistoryPatch.IsLocalPlayer(creature.Player))
+            {
+                __state = creature.MaxHp;
+            }
+        }
+        catch { /* safe */ }
+    }
+
+    [HarmonyPatch(typeof(CreatureCmd), nameof(CreatureCmd.SetMaxHp),
+        new Type[] { typeof(Creature), typeof(decimal) })]
+    [HarmonyPostfix]
+    public static void AfterSetMaxHp(Creature creature, int __state)
+    {
+        Safe.Run(() =>
+        {
+            if (creature == null || !creature.IsPlayer || __state <= 0) return;
+            if (!CombatHistoryPatch.IsLocalPlayer(creature.Player)) return;
+
+            int delta = creature.MaxHp - __state;
+            if (delta >= 0) return;
+
+            string? fallbackId = null;
+            string? fallbackType = null;
+            var room = creature.Player?.RunState?.CurrentRoom;
+            if (room is EventRoom eventRoom)
+            {
+                var eventId = eventRoom.CanonicalEvent?.Id.Entry;
+                fallbackId = !string.IsNullOrEmpty(eventId) ? eventId : "EVENT_UNKNOWN";
+                fallbackType = "event";
+            }
+            else if (room is RestSiteRoom)
+            {
+                fallbackId = "REST_SITE";
+                fallbackType = "rest";
+            }
+            else if (room is MerchantRoom)
+            {
+                fallbackId = "MERCHANT";
+                fallbackType = "merchant";
+            }
+
+            CombatTracker.Instance.OnMaxHpChanged(delta, fallbackId, fallbackType);
+        });
+    }
+}
+
+// ═══════════════════════════════════════════════════════════
+// PaperCutsPower: enemy attack causes MaxHp loss through LoseMaxHp.
+// Set a power context around the hook so the loss is attributed to
+// 「纸伤难愈」 instead of the attacking card or UNTRACKED.
+// ═══════════════════════════════════════════════════════════
+
+[HarmonyPatch]
+public static class PaperCutsMaxHpContextPatch
+{
+    [HarmonyPatch(typeof(PaperCutsPower), nameof(PaperCutsPower.AfterDamageGiven))]
+    [HarmonyPrefix]
+    public static void BeforePaperCuts(out CombatTracker.AttributionContext __state)
+    {
+        __state = CombatTracker.Instance.CaptureAttributionContext();
+        Safe.Run(() => CombatTracker.Instance.SetActivePowerSourceManual(
+            "PAPER_CUTS_POWER", "PAPER_CUTS_POWER", "power"));
+    }
+
+    [HarmonyPatch(typeof(PaperCutsPower), nameof(PaperCutsPower.AfterDamageGiven))]
+    [HarmonyPostfix]
+    public static void AfterPaperCuts(CombatTracker.AttributionContext __state)
+    {
+        Safe.Run(() => CombatTracker.Instance.RestoreAttributionContext(__state));
+    }
+}
+
+// ═══════════════════════════════════════════════════════════
+// NightTerrors / Terminal: modifier-driven MaxHp loss.
+// These hooks call LoseMaxHp outside a relic/card context. Set a modifier
+// context so the loss is not misattributed to the rest site or room.
+// ═══════════════════════════════════════════════════════════
+
+[HarmonyPatch]
+public static class ModifierMaxHpContextPatch
+{
+    private static void SetModifierContext(ModifierModel modifier,
+        out CombatTracker.AttributionContext state)
+    {
+        state = CombatTracker.Instance.CaptureAttributionContext();
+        Safe.Run(() =>
+        {
+            var id = modifier.Id.Entry;
+            if (!string.IsNullOrEmpty(id))
+                CombatTracker.Instance.SetActivePowerSourceManual(id, id, "modifier");
+        });
+    }
+
+    [HarmonyPatch(typeof(NightTerrors), nameof(NightTerrors.AfterRestSiteHeal))]
+    [HarmonyPrefix]
+    public static void BeforeNightTerrors(NightTerrors __instance,
+        out CombatTracker.AttributionContext __state)
+        => SetModifierContext(__instance, out __state);
+
+    [HarmonyPatch(typeof(NightTerrors), nameof(NightTerrors.AfterRestSiteHeal))]
+    [HarmonyPostfix]
+    public static void AfterNightTerrors(CombatTracker.AttributionContext __state)
+        => Safe.Run(() => CombatTracker.Instance.RestoreAttributionContext(__state));
+
+    [HarmonyPatch(typeof(Terminal), nameof(Terminal.AfterRoomEntered))]
+    [HarmonyPrefix]
+    public static void BeforeTerminal(Terminal __instance,
+        out CombatTracker.AttributionContext __state)
+        => SetModifierContext(__instance, out __state);
+
+    [HarmonyPatch(typeof(Terminal), nameof(Terminal.AfterRoomEntered))]
+    [HarmonyPostfix]
+    public static void AfterTerminal(CombatTracker.AttributionContext __state)
+        => Safe.Run(() => CombatTracker.Instance.RestoreAttributionContext(__state));
 }
 
 // NEW-3 heal suppression is handled directly in AfterHeal (HealingPatch) above,

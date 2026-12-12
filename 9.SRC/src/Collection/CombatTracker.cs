@@ -2167,6 +2167,39 @@ public sealed class CombatTracker
         }
     }
 
+    /// <summary>
+    /// Called after a player's MaxHp actually changes. Positive delta is a
+    /// max-HP gain; negative delta is a max-HP loss. GainMaxHp also heals, so
+    /// this is intentionally separate from OnHealingReceived: the same amount
+    /// can appear in HpHealed and MaxHpGained.
+    /// fallbackId/fallbackType: used when no active context (event, rest, merchant).
+    /// </summary>
+    public void OnMaxHpChanged(int delta, string? fallbackId = null, string? fallbackType = null)
+    {
+        if (delta == 0) return;
+        var (sourceId, sourceType) = ResolveSource(null);
+        if (sourceId == "UNTRACKED" && fallbackId != null)
+        {
+            sourceId = fallbackId;
+            sourceType = fallbackType ?? "other";
+        }
+
+        int gained = delta > 0 ? delta : 0;
+        int lost = delta < 0 ? -delta : 0;
+        if (gained == 0 && lost == 0) return;
+
+        if (_liveCombatInProgress)
+        {
+            var accum = GetOrCreate(sourceId, sourceType);
+            if (gained > 0) accum.MaxHpGained += gained;
+            if (lost > 0) accum.MaxHpLost += lost;
+        }
+        else
+        {
+            RunContributionAggregator.Instance.AddMaxHpChange(sourceId, sourceType, gained, lost);
+        }
+    }
+
     // ── Player Death ────────────────────────────────────────
 
     public void OnPlayerDied() => _playerDied = true;

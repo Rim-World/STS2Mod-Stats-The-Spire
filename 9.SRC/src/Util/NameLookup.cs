@@ -32,6 +32,8 @@ public static class NameLookup
     public static string Card(string id)      => Lookup("cards", id, ".title");
     public static string Monster(string id)   => Lookup("monsters", id, ".name");
     public static string Potion(string id)    => Lookup("potions", id, ".title");
+    public static string Power(string id)     => Lookup("powers", id, ".title");
+    public static string Modifier(string id)  => Lookup("modifiers", id, ".title");
 
     /// <summary>
     /// Localized name for an Ancient elder (NEOW/PAEL/...).

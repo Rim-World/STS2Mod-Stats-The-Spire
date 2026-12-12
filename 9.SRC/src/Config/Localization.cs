@@ -142,6 +142,7 @@ public static partial class L
         ["chart.energy"] = "Energy Gained",
         ["chart.stars"] = "Stars",
         ["chart.healing"] = "Healing",
+        ["chart.max_hp"] = "Max HP",
         ["chart.none"] = "  (none)",
         ["chart.self_damage_suffix"] = "self-damage",
         ["chart.pet_wasted_suffix"] = "pet-waste",
@@ -315,7 +316,8 @@ public static partial class L
         ["contrib.help_pet"] = "PetAbsorbed: HP actually lost by Osty or Wuppy to absorb damage for the player; blocked and overkill damage are excluded.",
         ["contrib.help_pet_waste"] = "PetWasted: remaining Osty HP destroyed by Bone Shards or Sacrifice. Shown as a separate red row and subtracted from total defense.",
         ["contrib.help_energy"] = "EnergyGained: extra energy granted (or saved) by the source",
-        ["contrib.help_heal"] = "HpHealed: HP restored or MaxHp gained credited to the source",
+        ["contrib.help_heal"] = "HpHealed: actual HP restored, including the heal that comes with a Max HP increase",
+        ["contrib.help_max_hp"] = "MaxHpGained/MaxHpLost: actual Max HP change. GainMaxHp also restores the same amount of current HP, so the same number can appear under Healing and Max HP; they are different metrics.",
         ["contrib.help_draw"] = "CardsDrawn: extra cards drawn beyond the start-of-turn 5",
         ["contrib.help_stars"] = "StarsContribution: stars earned (Regent) credited to the source",
         ["contrib.help_dps"] = "DPS row = TotalDamageDealt ÷ TurnCount",
@@ -549,6 +551,7 @@ public static partial class L
         ["chart.energy"] = "能量获取",
         ["chart.stars"] = "辉星",
         ["chart.healing"] = "治疗",
+        ["chart.max_hp"] = "最大生命值",
         ["chart.none"] = "  (无)",
         ["chart.self_damage_suffix"] = "自伤",
         ["chart.pet_wasted_suffix"] = "宠物损耗",
@@ -666,6 +669,7 @@ public static partial class L
         ["source.merchant"] = "商人",
         ["source.floor_regen"] = "第{0}层恢复",
 
+
         // Forge sub-bar labels (储君之剑锻造机制子条)
         ["source.forge_base"] = "基础锻造",
         ["source.forge_furnace"] = "熔炉加成",
@@ -722,7 +726,8 @@ public static partial class L
         ["contrib.help_pet"] = "宠物吸收：奥斯提或瓦皮替玩家承受伤害时实际失去的 HP；不含格挡和溢出伤害。",
         ["contrib.help_pet_waste"] = "宠物损耗：碎骨或牺牲主动击杀奥斯提时浪费的剩余 HP；显示为独立红条，并从防御总量扣除。",
         ["contrib.help_energy"] = "能量获取：额外获得（或节省）的能量 — 归属到获取能量或节省能量的来源",
-        ["contrib.help_heal"] = "HP 治疗：来源恢复 HP 或获得最大 HP，特别地，因最大 HP 提高而在每层的先古之民事件得到额外治疗也会计入",
+        ["contrib.help_heal"] = "HP 治疗：来源实际恢复的 HP，包括最大生命值增加时同步恢复的等量当前 HP",
+        ["contrib.help_max_hp"] = "最大生命值增加/减少：实际最大生命值变化。最大生命值增加会同时恢复等量当前 HP，因此同一数值会同时出现在「治疗」和「最大生命值」；两者是不同指标。",
         ["contrib.help_draw"] = "抽牌：超出回合开始 5 张以外的所有额外抽牌 — 归属抽牌的来源",
         ["contrib.help_stars"] = "辉星贡献：来源累积的辉星点数 — 归属获取辉星的来源",
         ["contrib.help_dps"] = "每回合伤害 = 总伤害 ÷ 回合数",

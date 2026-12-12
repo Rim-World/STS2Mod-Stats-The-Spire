@@ -1,0 +1,12 @@
+{
+  "id": "sts2_all_languages_probe_1170",
+  "name": "StatsTheSpire All Languages Probe 1.17.0",
+  "author": "test",
+  "description": "Test-only probe for 13-language key coverage.",
+  "version": "1.17.0",
+  "has_dll": true,
+  "has_pck": false,
+  "affects_gameplay": false,
+  "min_game_version": "0.115.0",
+  "dependencies": []
+}

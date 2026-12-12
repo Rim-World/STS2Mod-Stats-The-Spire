@@ -19,6 +19,7 @@ public static partial class L
         ["chart.energy"] = "Erhaltene Energie",
         ["chart.stars"] = "Sterne",
         ["chart.healing"] = "Heilung",
+        ["chart.max_hp"] = "Max. TP",
         ["chart.none"] = "  (keine)",
         ["chart.self_damage_suffix"] = "Eigenschaden",
         ["chart.pet_wasted_suffix"] = "Begleiter-Verlust",
@@ -115,6 +116,7 @@ public static partial class L
         ["source.event_prefix"] = "[E] ",
         ["source.merchant"] = "Händler",
         ["source.floor_regen"] = "Erholung auf Ebene {0}",
+
         ["source.forge_base"] = "Schmieden (Basis)",
         ["source.forge_furnace"] = "Schmieden (Schmelzofen)",
         ["source.forge_bulwark"] = "Schmieden (Bollwerk)",
@@ -164,8 +166,10 @@ public static partial class L
         ["contrib.help_pet"] = "Vom Begleiter absorbiert: TP, die Osty oder Wuppi tatsächlich verloren haben, um Schaden für dich zu absorbieren; geblockter und überschüssiger Schaden sind ausgenommen.",
         ["contrib.help_pet_waste"] = "Begleiter-Verlust: verbleibende Osty-TP, die durch Knochensplitter oder Opfern zerstört wurden. Wird als separate rote Zeile angezeigt und von der Gesamtverteidigung abgezogen.",
         ["contrib.help_energy"] = "Erhaltene Energie: zusätzliche Energie, die die Quelle gewährt (oder eingespart) hat",
-        ["contrib.help_heal"] = "Geheilte TP: wiederhergestellte TP oder gewonnene max. TP, der Quelle zugerechnet",
+        ["contrib.help_heal"] = "Geheilte TP: tatsächlich wiederhergestellte TP, einschließlich der Heilung durch eine Erhöhung der max. TP",
+        ["contrib.help_max_hp"] = "Max.-TP-Änderung: tatsächliche Änderung der max. TP. GainMaxHp stellt auch dieselbe Menge aktueller TP wieder her; derselbe Wert kann daher unter Heilung und Max. TP erscheinen. Es sind zwei verschiedene Metriken.",
         ["contrib.help_draw"] = "Gezogene Karten: zusätzliche Karten, die über die 5 zu Zugbeginn hinaus gezogen wurden",
+
         ["contrib.help_stars"] = "Sternenbeitrag: verdiente Sterne (Regent), der Quelle zugerechnet",
         ["contrib.help_dps"] = "DPS-Zeile = Gesamtschaden ÷ Zugzahl",
         ["contrib.help_pct"] = "Prozent pro Zeile = Beitrag der Quelle ÷ Summe der positiven Beiträge dieses Abschnitts",

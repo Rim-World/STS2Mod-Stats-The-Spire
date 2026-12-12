@@ -8,7 +8,8 @@ namespace CommunityStats.UI;
 
 /// <summary>
 /// Horizontal bar chart showing per-source (card/relic/potion) contributions.
-/// Sections: Damage, Defense, Card Draw, Energy Gained, Healing summary.
+/// Sections: Damage, Defense, Card Draw, Energy Gained, Healing summary,
+/// and Max HP changes (gain/loss shown as separate signed values).
 /// Supports sub-bars for generated/transformed cards displayed under their origin.
 /// </summary>
 public partial class ContributionChart : VBoxContainer
@@ -76,7 +77,7 @@ public partial class ContributionChart : VBoxContainer
     private const int BarCornerRadius = 4;
     private static int _rowCounter; // alternating background rows
 
-    public enum Category { Damage, Defense, Draw, Energy, Stars, Healing }
+    public enum Category { Damage, Defense, Draw, Energy, Stars, Healing, MaxHp }
 
     /// <summary>
     /// Controls how a single row renders for entries that carry both a
@@ -137,12 +138,19 @@ public partial class ContributionChart : VBoxContainer
             chart.BuildSection(L.Get("chart.healing"), data, Category.Healing, HealBarColor);
         }
 
+        // Max HP is a signed pair, so it cannot use the single-value Category
+        // pipeline. Show it only when the current view actually has a change.
+        if (data.Values.Any(a => a.MaxHpGained > 0 || a.MaxHpLost > 0))
+        {
+            chart.AddSeparator();
+            chart.BuildMaxHpSection(L.Get("chart.max_hp"), data);
+        }
+
         return chart;
     }
 
-    private void BuildSection(string header, IReadOnlyDictionary<string, ContributionAccum> data, Category category, Color? sectionColor = null)
+    private void AddSectionHeader(string header, Color color)
     {
-        var color = sectionColor ?? HeaderColor;
         var headerWrap = new PanelContainer();
         var headerStyle = new StyleBoxFlat
         {
@@ -162,6 +170,11 @@ public partial class ContributionChart : VBoxContainer
         headerLabel.AddThemeFontSizeOverride("font_size", 13);
         headerWrap.AddChild(headerLabel);
         AddChild(headerWrap);
+    }
+
+    private void BuildSection(string header, IReadOnlyDictionary<string, ContributionAccum> data, Category category, Color? sectionColor = null)
+    {
+        AddSectionHeader(header, sectionColor ?? HeaderColor);
         _rowCounter = 0;
 
         // Separate top-level entries and sub-entries (cards with OriginSourceId)
@@ -359,6 +372,251 @@ public partial class ContributionChart : VBoxContainer
                     category, false, false, RowMode.NegativePetWasted);
             }
         }
+    }
+
+    private void BuildMaxHpSection(string header, IReadOnlyDictionary<string, ContributionAccum> data)
+    {
+        AddSectionHeader(header, HealBarColor);
+        _rowCounter = 0;
+
+        var topLevel = new List<(ContributionAccum accum, int gain, int loss)>();
+        var subEntries = new Dictionary<string, List<(ContributionAccum accum, int gain, int loss)>>();
+
+        foreach (var accum in data.Values)
+        {
+            int gain = Math.Max(0, accum.MaxHpGained);
+            int loss = Math.Max(0, accum.MaxHpLost);
+            if (gain == 0 && loss == 0) continue;
+
+            var item = (accum, gain, loss);
+            if (accum.OriginSourceId != null)
+            {
+                if (!subEntries.TryGetValue(accum.OriginSourceId, out var list))
+                {
+                    list = new List<(ContributionAccum, int, int)>();
+                    subEntries[accum.OriginSourceId] = list;
+                }
+                list.Add(item);
+            }
+            else
+            {
+                topLevel.Add(item);
+            }
+        }
+
+        topLevel.RemoveAll(x => x.gain == 0 && x.loss == 0
+            && !subEntries.ContainsKey(x.accum.SourceId));
+
+        var sorted = topLevel
+            .OrderByDescending(x => x.gain + x.loss + (subEntries.TryGetValue(x.accum.SourceId, out var subs)
+                ? subs.Sum(s => s.gain + s.loss) : 0))
+            .Take(MaxBarsPerSection)
+            .ToList();
+
+        var topLevelIds = new HashSet<string>(sorted.Select(x => x.accum.SourceId));
+        foreach (var (parentId, _) in subEntries)
+        {
+            if (!topLevelIds.Contains(parentId) && data.TryGetValue(parentId, out var parent))
+            {
+                sorted.Add((parent, Math.Max(0, parent.MaxHpGained), Math.Max(0, parent.MaxHpLost)));
+                topLevelIds.Add(parentId);
+            }
+        }
+
+        if (sorted.Count == 0)
+        {
+            var none = new Label { Text = L.Get("chart.none") };
+            none.AddThemeColorOverride("font_color", new Color(0.5f, 0.5f, 0.5f));
+            none.AddThemeFontSizeOverride("font_size", 12);
+            AddChild(none);
+            return;
+        }
+
+        int maxVal = 1;
+        foreach (var item in sorted)
+        {
+            maxVal = Math.Max(maxVal, item.gain + item.loss);
+            if (subEntries.TryGetValue(item.accum.SourceId, out var subs))
+            {
+                foreach (var sub in subs)
+                    maxVal = Math.Max(maxVal, sub.gain + sub.loss);
+            }
+        }
+
+        foreach (var (accum, gain, loss) in sorted)
+        {
+            bool hasSubs = subEntries.TryGetValue(accum.SourceId, out var subs);
+            BuildMaxHpEntryRow(accum, gain, loss, maxVal, false, hasSubs);
+
+            if (hasSubs && !_collapsedParents.Contains(accum.SourceId))
+            {
+                foreach (var sub in subs!.OrderByDescending(x => x.gain + x.loss))
+                    BuildMaxHpEntryRow(sub.accum, sub.gain, sub.loss, maxVal, true, false);
+            }
+        }
+    }
+
+    private void BuildMaxHpEntryRow(ContributionAccum accum, int gain, int loss, int maxVal,
+        bool isSub, bool hasSubs)
+    {
+        var rowWrap = new PanelContainer();
+        var rowStyle = new StyleBoxFlat
+        {
+            BgColor = (_rowCounter++ % 2 == 0) ? RowAlt : new Color(0, 0, 0, 0),
+            ContentMarginTop = 2,
+            ContentMarginBottom = 2,
+            ContentMarginLeft = 4,
+            ContentMarginRight = 4,
+        };
+        rowWrap.AddThemeStyleboxOverride("panel", rowStyle);
+
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 4);
+        rowWrap.AddChild(row);
+
+        if (!isSub && hasSubs)
+        {
+            var isCollapsed = _collapsedParents.Contains(accum.SourceId);
+            var toggle = new Button
+            {
+                Text = isCollapsed ? "▶" : "▼",
+                CustomMinimumSize = new Vector2(IndentWidth, BarHeight),
+                Flat = true
+            };
+            toggle.AddThemeFontSizeOverride("font_size", 10);
+            var sourceId = accum.SourceId;
+            toggle.Pressed += () =>
+            {
+                if (_collapsedParents.Contains(sourceId))
+                    _collapsedParents.Remove(sourceId);
+                else
+                    _collapsedParents.Add(sourceId);
+                try { Collection.CombatTracker.Instance.NotifyCombatDataUpdated(); } catch { }
+            };
+            row.AddChild(toggle);
+        }
+        else
+        {
+            row.AddChild(new Control { CustomMinimumSize = new Vector2(IndentWidth, BarHeight) });
+        }
+
+        string prefix = isSub ? "  \u2514 " : accum.SourceType switch
+        {
+            "relic" => "[R] ",
+            "potion" => "[P] ",
+            "pet" or "osty" => L.Get("source.pet_prefix"),
+            "rest" or "merchant" or "floor_regen" => "",
+            "event" => L.Get("source.event_prefix"),
+            _ => ""
+        };
+        var nameLabel = new Label
+        {
+            Text = $"{prefix}{GetLocalizedName(accum.SourceId, accum.SourceType)}",
+            CustomMinimumSize = new Vector2(NameWidth, BarHeight),
+            ClipText = true
+        };
+        nameLabel.AddThemeColorOverride("font_color",
+            isSub ? new Color(0.7f, 0.7f, 0.8f) : new Color(0.9f, 0.9f, 0.9f));
+        nameLabel.AddThemeFontSizeOverride("font_size", isSub ? 11 : 12);
+        row.AddChild(nameLabel);
+
+        if (accum.TimesPlayed > 0 || accum.AutoPlayedCount > 0)
+        {
+            string playText;
+            if (accum.TimesPlayed > 0 && accum.AutoPlayedCount > 0)
+                playText = $"x{accum.TimesPlayed} + {L.Get("chart.auto_played")}{accum.AutoPlayedCount}";
+            else if (accum.TimesPlayed > 0)
+                playText = $"x{accum.TimesPlayed}";
+            else
+                playText = $"{L.Get("chart.auto_played")}{accum.AutoPlayedCount}";
+
+            var playLabel = new Label
+            {
+                Text = playText,
+                CustomMinimumSize = new Vector2(PlayCountWidth, BarHeight),
+                ClipText = true
+            };
+            playLabel.AddThemeColorOverride("font_color", PlayCountColor);
+            playLabel.AddThemeFontSizeOverride("font_size", accum.AutoPlayedCount > 0 ? 9 : 11);
+            row.AddChild(playLabel);
+        }
+        else
+        {
+            row.AddChild(new Control { CustomMinimumSize = new Vector2(PlayCountWidth, BarHeight) });
+        }
+
+        var barContainer = new Panel
+        {
+            CustomMinimumSize = new Vector2(0, BarHeight),
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        };
+        barContainer.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = BarTrackColor,
+            CornerRadiusTopLeft = BarCornerRadius,
+            CornerRadiusTopRight = BarCornerRadius,
+            CornerRadiusBottomLeft = BarCornerRadius,
+            CornerRadiusBottomRight = BarCornerRadius,
+        });
+        barContainer.MouseFilter = Control.MouseFilterEnum.Ignore;
+
+        void RenderBar(float width)
+        {
+            if (!IsInstanceValid(barContainer)) return;
+            foreach (Node child in barContainer.GetChildren())
+            {
+                barContainer.RemoveChild(child);
+                child.QueueFree();
+            }
+            BuildMaxHpBar(barContainer, gain, loss, maxVal, width > 1f ? width : MaxBarWidth);
+        }
+
+        RenderBar(MaxBarWidth);
+        barContainer.Resized += () => RenderBar(barContainer.Size.X);
+        row.AddChild(barContainer);
+
+        string valText = gain > 0 && loss > 0
+            ? $"+{gain} / -{loss}"
+            : gain > 0 ? $"+{gain}"
+            : loss > 0 ? $"-{loss}" : "";
+        var valLabel = new Label
+        {
+            Text = valText,
+            CustomMinimumSize = new Vector2(ValueWidth, BarHeight),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            ClipText = true
+        };
+        valLabel.AddThemeColorOverride("font_color",
+            gain > 0 && loss > 0 ? SectionTextColor
+            : gain > 0 ? HealBarColor
+            : loss > 0 ? SelfDmgBarColor
+            : new Color(0.55f, 0.55f, 0.6f));
+        valLabel.AddThemeFontSizeOverride("font_size", isSub ? 11 : 12);
+        row.AddChild(valLabel);
+
+        AddChild(rowWrap);
+    }
+
+    private static void BuildMaxHpBar(Control container, int gain, int loss, int maxVal, float barWidth)
+    {
+        float offset = 0;
+        if (gain > 0)
+        {
+            var w = maxVal > 0 ? (float)gain / maxVal * barWidth : 0;
+            var bar = CreateBar(w, BarHeight, HealBarColor);
+            bar.Position = new Vector2(offset, 0);
+            container.AddChild(bar);
+            offset += w;
+        }
+        if (loss > 0)
+        {
+            var w = maxVal > 0 ? (float)loss / maxVal * barWidth : 0;
+            var bar = CreateBar(w, BarHeight, SelfDmgBarColor);
+            bar.Position = new Vector2(offset, 0);
+            container.AddChild(bar);
+        }
+        if (gain <= 0 && loss <= 0)
+            container.AddChild(CreateBar(0, BarHeight, HealBarColor));
     }
 
     private void BuildEntryRow(ContributionAccum accum, int value, int maxVal, int totalVal,
@@ -792,6 +1050,10 @@ public partial class ContributionChart : VBoxContainer
         if (sourceType == "merchant")
             return L.Get("source.merchant");
 
+        // Unattributed max-HP change
+        if (sourceType == "untracked" || id == "UNTRACKED")
+            return L.Get("source.untracked");
+
         // Per-floor recovery
         if (sourceType == "floor_regen")
         {
@@ -832,6 +1094,8 @@ public partial class ContributionChart : VBoxContainer
                 "potion" => Util.NameLookup.Potion(id),
                 "event" => Util.NameLookup.Event(id),
                 "pet" or "osty" => Util.NameLookup.Monster(id),
+                "power" => Util.NameLookup.Power(id),
+                "modifier" => Util.NameLookup.Modifier(id),
                 _ => Util.NameLookup.Card(id)
             };
             if (!string.IsNullOrEmpty(name) && name != id)

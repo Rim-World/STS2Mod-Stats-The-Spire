@@ -122,6 +122,8 @@ public sealed class RunContributionAggregator
             mem.CardsDrawn           = Math.Max(mem.CardsDrawn, disk.CardsDrawn);
             mem.EnergyGained         = Math.Max(mem.EnergyGained, disk.EnergyGained);
             mem.HpHealed             = Math.Max(mem.HpHealed, disk.HpHealed);
+            mem.MaxHpGained          = Math.Max(mem.MaxHpGained, disk.MaxHpGained);
+            mem.MaxHpLost            = Math.Max(mem.MaxHpLost, disk.MaxHpLost);
             mem.StarsContribution    = Math.Max(mem.StarsContribution, disk.StarsContribution);
         }
     }
@@ -148,6 +150,8 @@ public sealed class RunContributionAggregator
         CardsDrawn              = src.CardsDrawn,
         EnergyGained            = src.EnergyGained,
         HpHealed                = src.HpHealed,
+        MaxHpGained             = src.MaxHpGained,
+        MaxHpLost               = src.MaxHpLost,
         StarsContribution       = src.StarsContribution,
         OriginSourceId          = src.OriginSourceId,
     };
@@ -164,6 +168,23 @@ public sealed class RunContributionAggregator
             _runTotals[sourceId] = accum;
         }
         accum.HpHealed += amount;
+    }
+
+    /// <summary>
+    /// Adds a max-HP change directly to run totals (outside combat).
+    /// GainMaxHp also heals, so MaxHpGained and HpHealed are separate
+    /// dimensions and may carry the same amount.
+    /// </summary>
+    public void AddMaxHpChange(string sourceId, string sourceType, int gained, int lost)
+    {
+        if (gained <= 0 && lost <= 0) return;
+        if (!_runTotals.TryGetValue(sourceId, out var accum))
+        {
+            accum = new ContributionAccum { SourceId = sourceId, SourceType = sourceType };
+            _runTotals[sourceId] = accum;
+        }
+        if (gained > 0) accum.MaxHpGained += gained;
+        if (lost > 0) accum.MaxHpLost += lost;
     }
 
     /// <summary>
@@ -200,6 +221,8 @@ public sealed class RunContributionAggregator
                 CardsDrawn = src.CardsDrawn,
                 EnergyGained = src.EnergyGained,
                 HpHealed = src.HpHealed,
+                MaxHpGained = src.MaxHpGained,
+                MaxHpLost = src.MaxHpLost,
                 StarsContribution = src.StarsContribution,
                 OriginSourceId = src.OriginSourceId,
                 SelfDamage = src.SelfDamage,
