@@ -1,0 +1,14 @@
+{
+  "id": "sts2_indep_audit_probe_1200",
+  "name": "StatsTheSpire Independent Audit Probe 1.20.0",
+  "author": "independent-verifier",
+  "description": "Test-only independent audit probe: energy attribution regression, Loadout-style originalCardCount prefix ordering, pending summon cleanup, direct-call window guard.",
+  "version": "1.20.0",
+  "has_dll": true,
+  "has_pck": false,
+  "affects_gameplay": false,
+  "min_game_version": "0.111.1",
+  "dependencies": [
+    { "id": "sts2_statsthespire_local", "min_version": "1.20.0" }
+  ]
+}

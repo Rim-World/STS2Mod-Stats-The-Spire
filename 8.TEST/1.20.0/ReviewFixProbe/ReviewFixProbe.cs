@@ -384,6 +384,16 @@ public static class ReviewFixProbe
         try
         {
             var ctx = new ThrowingPlayerChoiceContext();
+            // v0.111.1 auto-selects the Silent for this seed. Her starter
+            // relic adds +2 to the first hand draw, so remove it to keep the
+            // exact-result assertions independent of the selected character.
+            // On v0.115.0 (Defect) this is a no-op.
+            var starterDrawRelic = me.Relics.FirstOrDefault(r => r.GetType().Name == "RingOfTheSnake");
+            if (starterDrawRelic != null)
+            {
+                await RelicCmd.Remove(starterDrawRelic);
+                GD.Print("[ReviewFixProbe] normalized: removed RingOfTheSnake (+2 first-turn hand draw)");
+            }
             CombatTracker.Instance.OnCombatStart("probe_handdraw_fiddle", "probe", 1);
 
             var fiddleCanon = ModelDb.AllRelics.FirstOrDefault(r => r.GetType().Name == "Fiddle");
@@ -460,7 +470,7 @@ public static class ReviewFixProbe
                     await PowerCmd.Remove(applied);
                 }
             }
-            else Check("fatal-present", false, "Hermit FatalDesirePower missing");
+            else Skip("handdraw-fatal", "Hermit FatalDesirePower not loaded (Downfall requires v0.115.0)");
 
             // One power with two sources: draw split follows the recorded amounts.
             if (steelCanon != null)

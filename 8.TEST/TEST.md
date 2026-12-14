@@ -26,6 +26,27 @@
 | `logs/fullrun-71401-120-final.log` | 2026-12-15 03:28 | 否 | 1266 | 最终 v0.115.0 完整 AutoSlayer 种子 71401；部署 1.20.0 与 AutoSlay 门；`outcome=victory, Defect, act=3/3, floor=49`、`Run completed successfully`、`EXIT=0`；无本 Mod 未处理异常；自动补丁 `404/404`、`33/33`、1 共享、6 继承缺口 | 是 |
 | `logs/fullrun-71401-120-final2.log` | 2026-12-15 04:17 | 否 | 518 | 恢复能量归因后的首次完整跑局尝试；停在 Loadout 启动预加载，无 AutoSlay 开始与退出码；判为游戏加载卡死，无效运行（对应快照已由 final3 替代） | 否 |
 | `logs/fullrun-71401-120-final3.log` | 2026-12-15 04:23 | 否 | 1271 | 最终 DLL（`dd7a412b…`）完整 AutoSlayer 种子 71401：`outcome=victory, Defect, act=3/3, floor=49`、`victory=True`、`Run completed successfully`、`EXIT=0`；无未处理异常；404/404、33/33、0 失败、1 共享、6 继承缺口 | 是 |
+| `IndepAuditProbe-v111/` | 2026-12-15 05:04 | 否 | 225 | v0.111.1 适配的独立审计探针副本：仅 Ennui 缺失改 SKIP、结果增加 skip；原始独立探针保留在 `TMP`；最终 `pass=19 fail=0 skip=1` | 是 |
+| `ResidualRiskProbe/` | 2026-12-15 05:21 | 否 | 241 | 三条残余限制定向探针：真实 override 形态、6 个继承缺口所属类型、分数上整公式；最终 run5 `pass=35 fail=0 skip=1` | 是 |
+| `ResidualRiskProbe.Synthetic/` | 2026-12-15 05:15 | 否 | 128 | 伴随程序集中的合成 `AbstractModel` 形态（直接/抽象基类/泛型）；启动后加载，避免干扰游戏模型发现 | 是 |
+| `logs/v111-load-baseline.log` | 2026-12-15 04:51 | 否 | 511 | v0.111.1 基线无头加载；主 Mod 初始化成功、profile 就绪、历史 263/263；80 秒超时到达主菜单，EXIT=124 | 是 |
+| `logs/v111-reviewfixprobe-build.log` | 2026-12-15 04:57 | 否 | 1 | 适配 v111 的 `ReviewFixProbe` 重建日志；0 错误、1 个探针既有可空警告 | 是 |
+| `logs/v111-reviewfixprobe-run1.log` | 2026-12-15 04:55 | 否 | 534 | v0.111.1 首轮；`pass=60 fail=5`，5 项均为 Silent 起始遗物 +2 与 Downfall 未加载的测试假设问题；保留为适配依据 | 是 |
+| `logs/v111-reviewfixprobe-run2.log` | 2026-12-15 04:59 | 否 | 630 | v0.111.1 归一化后；`RESULT PASS pass=64 fail=0`、4 SKIP、EXIT=0；23/23 手抽 override、203/203 第三方 Task hook、6 继承缺口 | 是 |
+| `logs/v111-helpprobe-run1.log` | 2026-12-15 05:01 | 否 | 480 | v0.111.1 `HelpProbe`；`RESULT PASS rows=15 metrics=4`、EXIT=0 | 是 |
+| `logs/v111-indep-auditprobe-build.log` | 2026-12-15 05:04 | 否 | 1 | v111 适配的独立审计探针构建；0 错误、0 警告 | 是 |
+| `logs/v111-indep-auditprobe-run1.log` | 2026-12-15 05:03 | 否 | 625 | v0.111.1 原版独立审计探针首轮；`19 PASS / 1 FAIL`（Ennui 缺失）、EXIT=1 | 是 |
+| `logs/v111-indep-auditprobe-run2.log` | 2026-12-15 05:06 | 否 | 627 | v0.111.1 适配版独立审计探针；`pass=19 fail=0 skip=1`、EXIT=0；能量归因、Loadout 首/尾优先级、pending 清理通过 | 是 |
+| `logs/residual-risk-probe-build.log`、`logs/residual-risk-probe-build2.log` 至 `build5.log` | 2026-12-15 05:07 至 05:21 | 否 | 4 | `ResidualRiskProbe` 多轮构建；保留主程序集不得内置合成 `AbstractModel` 子类的过程 | 是 |
+| `logs/residual-risk-synthetic-build.log` | 2026-12-15 05:15 | 否 | 1 | 合成形态伴随程序集构建；0 错误、0 警告 | 是 |
+| `logs/v111-residual-risk-probe-run1.log`、`run2.log` | 2026-12-15 05:11 至 05:14 | 否 | 878 | 无效启动：合成 `AbstractModel` 子类放在探针程序集内，游戏停在 profile 初始化前，无探针断言 | 否 |
+| `logs/v111-residual-risk-probe-run3.log`、`run4.log` | 2026-12-15 05:17 至 05:20 | 否 | 1257 | 测试夹具无效：伴随程序集加载上下文与主游戏不同，`sts2` 类型身份不一致；真实项通过、合成项失败 | 否 |
+| `logs/v111-residual-risk-probe-run5.log` | 2026-12-15 05:22 | 否 | 631 | 最终有效；`RESULT PASS pass=35 fail=0`、1 SKIP、EXIT=0；23 个真实 override、0 漏扫，合成直接项装补丁、抽象/泛型跳过，6 缺口与 5 个小数场景通过 | 是 |
+| `logs/v111-summon-chart-probe-run1.log` | 2026-12-15 05:24 | 否 | 468 | v0.111.1 图表探针首轮；断言 `PASS fail=0`，但 Steamworks 关闭阶段退出码 139；保留为退出不稳定证据 | 是 |
+| `logs/v111-summon-chart-probe-run2.log` | 2026-12-15 05:26 | 否 | 479 | v0.111.1 图表探针复跑；`PASS fail=0`、480/660/760 各 11 行 `bad=0`、EXIT=0 | 是 |
+| `logs/v111-verify-version.log`、`v111-check-release.log`、`v111-check-help-legend.log`、`v111-check-summon-keys.log` | 2026-12-15 05:08 | 否 | 2 | v0.111.1 环境静态门禁：`version-ok 1.20.0`、21/21、15 行/14 色/13 语言、12 文件 0 失败 | 是 |
+| `logs/fullrun-71401-120-v111.log` | 2026-12-15 05:37 | 否 | 1087 | v0.111.1 完整 AutoSlayer 种子 71401（Silent）；击败三幕首领，49 层 AutoSlay max floor 保护主动放弃；`victory=False, abandoned=True`、`Run completed successfully`、EXIT=0；30 次战斗、50 条记录、0 条本 Mod ERROR、无未处理异常；23/23、203/203、6 缺口 | 是 |
+| `logs/v111-final-load.log` | 2026-12-15 05:41 | 否 | 496 | 清理测试 Mod 后的最终 v0.111.1 无头加载；主 Mod 初始化成功、profile 就绪、历史 271/271；主菜单 95,944ms；外部 120 秒超时 EXIT=124；无测试 Mod 名称 | 是 |
 
 
 ## 1.19.0
