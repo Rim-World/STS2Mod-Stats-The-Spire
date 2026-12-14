@@ -1,0 +1,14 @@
+{
+  "id": "sts2_card_name_probe_171",
+  "name": "StatsTheSpire Card Name Probe 1.17.1",
+  "author": "test",
+  "description": "Test-only probe: verify localized card source names, including Dingy Dagger tiers.",
+  "version": "1.17.1",
+  "has_dll": true,
+  "has_pck": false,
+  "affects_gameplay": false,
+  "min_game_version": "0.111.1",
+  "dependencies": [
+    { "id": "sts2_statsthespire_local", "min_version": "1.17.1" }
+  ]
+}

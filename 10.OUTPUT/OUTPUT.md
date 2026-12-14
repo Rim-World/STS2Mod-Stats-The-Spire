@@ -4,6 +4,7 @@
 
 | 时间 | 名称 | 版本 | 大小 | 说明 |
 |---|---|---|---|---|
+| 2026-12-14 20:09 | `sts2_statsthespire_local.dll` + `sts2_statsthespire_local.pck` | 1.17.1 | DLL 840,192 字节；PCK 704,440 字节 | 黯淡匕首来源名称解析三档标题；聚合行显示「黯淡匕首」；官方 718 卡、事件 32、无色 138、先古 21 名称失败 0；图表名称行 PASS；v0.111.1/v0.115.0 构建哈希一致；DLL SHA-256 `cd74aae340cbe28cf1e84a81941b12f14d2f729c6a1d2e1457c64824cd2d1198`；PCK SHA-256 `a1be2a7b60b6651d46bf5e72e3e9fab62069fdb88f371eebcca39b597938021f`；用户视觉未验证 |
 | 2026-12-13 05:00 | `sts2_statsthespire_local.dll` + `sts2_statsthespire_local.pck` | 1.17.0 | DLL 840,192 字节；PCK 704,440 字节 | 最大生命值增减统计；治疗保留实际回血；`SetMaxHp` 实际负变化；图表 `+N / -N`；旧 JSON 默认 0；v0.115.0 探针 15/15、全语言 119 项 PASS；v0.111.1 仅构建；发布门禁 21/21；DLL SHA-256 `643dbd93eadf24a3198881105b51988f4b9f22863178901fca0dcf57117587ea`；PCK SHA-256 `a1be2a7b60b6651d46bf5e72e3e9fab62069fdb88f371eebcca39b597938021f`；用户视觉未验证 |
 | 2026-12-13 03:01 | `sts2_statsthespire_local.dll` + `sts2_statsthespire_local.pck` | 1.16.0 | DLL 820,224 字节；PCK 704,440 字节 | 适配 v0.115.0 与 RitsuLib 0.6.21；启动无 `InitProfileId` 警告；帮助图例 15 类；双版本构建 0 错误、7 个既有警告；DLL SHA-256 `4982ac6504970047a5f4df7dd10f5c0cf89c41e67d1df195d824b775df2c3846`；PCK SHA-256 `a1be2a7b60b6651d46bf5e72e3e9fab62069fdb88f371eebcca39b597938021f`；用户视觉未验证 |
 | 2026-12-01 22:31 | `sts2_statsthespire_local.dll` + `sts2_statsthespire_local.pck` | 1.15.6 | DLL 808,448 字节；PCK 704,440 字节 | 历史入口按钮 `224×64`→`210×58`，内容边距 `4`→`2`，字号 33 与位置不变；双版本构建 0 错误、7 个既有警告；DLL SHA-256 `a98eae98097f3af68b9eeb4973c2e8c1789edee734cb276bef306601513920be`；按钮探针 PASS；门禁 16/16；用户视觉确认；Steam 与 GitHub Release `v1.15.6` 已发布 |
@@ -14,7 +15,7 @@
 | 2026-11-29 23:39 | `sts2_statsthespire_local.dll` | 1.15.1 | 807,936 字节 | 设置页 13 套语言说明删除语言数量与语言名单；贡献面板自动打开默认开启，当前用户偏好改为 `true`；双版本构建 0 错误、7 个既有警告；SHA-256 `0a544a5130fba8282d2e65b95944dc731484aa35df73117cec941974e951fe9e`；安装后 `v1.15.1 initializing`、827/459、`Ctrl+F8` 注册；门禁 12/12；用户实机视觉未确认 |
 | 2026-11-29 21:59 | `sts2_statsthespire_local.dll` | 1.15.0 | 812,032 字节 | 新增 11 套界面语言：日语、韩语、德语、法语、意大利语、卡斯蒂利亚西班牙语、拉丁美洲西班牙语、巴西葡萄牙语、俄语、波兰语与印尼语；专名读取游戏 v0.114.0 官方本地化；土耳其语、泰语、阿拉伯语回退英文；双版本构建 0 错误、7 个既有警告；SHA-256 `c613b5116db00790faf39df9c4940b9f03ff46386acb65ec067ae2de3816efe0`；119 项全语言探针与 11 张 2560×1440 截图 PASS；安装后 `v1.15.0 initializing`、756 条绑定、423 个目标、`Ctrl+F8` 注册；用户 2026-11-29 实机验收 PASS |
 
-当前 `10.OUTPUT` 含 1.15.0 至 1.17.0。超过三个版本的目录仍保留，清理前等待用户许可。
+当前 `10.OUTPUT` 含 1.15.0 至 1.17.1。超过三个版本的目录仍保留，清理前等待用户许可。
 
 ## 目录约定
 

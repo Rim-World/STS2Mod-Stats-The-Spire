@@ -29,7 +29,25 @@ public static class NameLookup
         return Ancient(id);
     }
     public static string Relic(string id)     => Lookup("relics", id, ".title");
-    public static string Card(string id)      => Lookup("cards", id, ".title");
+
+    /// <summary>
+    /// Resolves a card title. Most cards use <c>&lt;ID&gt;.title</c>.
+    /// Dingy Dagger is the exception: it stores three upgrade-tier titles
+    /// under <c>DINGY_DAGGER.title.dingy</c>, <c>.fine</c>, and <c>.pristine</c>.
+    /// Contribution rows aggregate every tier under the same source ID, so
+    /// the base tier is the stable display name.
+    /// </summary>
+    public static string Card(string id)
+    {
+        var direct = TryLookup("cards", id, ".title");
+        if (direct != null) return direct;
+
+        var tiered = TryLookup("cards", id, ".title.dingy")
+                  ?? TryLookup("cards", id, ".title.fine")
+                  ?? TryLookup("cards", id, ".title.pristine");
+        return tiered ?? id;
+    }
+
     public static string Monster(string id)   => Lookup("monsters", id, ".name");
     public static string Potion(string id)    => Lookup("potions", id, ".title");
     public static string Power(string id)     => Lookup("powers", id, ".title");

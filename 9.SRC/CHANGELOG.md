@@ -2,6 +2,23 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.17.1] - 2026-12-14
+
+### Fixed
+- `NameLookup.Card` now resolves game card titles that do not use `<ID>.title`. It falls back to `<ID>.title.dingy`, `<ID>.title.fine`, and `<ID>.title.pristine` before returning the raw ID.
+- The contribution panel now shows `黯淡匕首` instead of `DINGY_DAGGER` for the base Dingy Dagger. All three upgrade tiers share the same source ID, so the aggregated row uses the base-tier title; the probe does not claim per-tier row separation.
+- Event, colorless, and Ancient-rarity cards were checked card by card. The only official card with non-standard title keys is Dingy Dagger.
+
+### Changed
+- Version is now 1.17.1 in the assembly, manifest, settings, and ModConfig.
+- README version and compatibility notes record the localized source-name fix.
+
+### Verification
+- v0.111.1 and v0.115.0 Release builds: 0 errors; both DLLs are 840,192 bytes and share SHA-256 `cd74aae340cbe28cf1e84a81941b12f14d2f729c6a1d2e1457c64824cd2d1198`.
+- v0.115.0 CardNameProbe: `all checked=718 fail=0`; `event checked=32 fail=0`; `colorless checked=138 fail=0`; `ancient checked=21 fail=0`; `PASS DINGY_DAGGER name=[黯淡匕首]`; `PASS chart label expected=[黯淡匕首]`; `RESULT PASS`.
+- Static v0.115.0 card table: 746 card IDs have a resolvable title; only `DINGY_DAGGER` needs the tier fallback; EventCardPool 32 and Ancient-rarity 21 all have titles.
+- v0.111.1 has no Dingy Dagger content; this round verifies its Release build only. User visual confirmation of the actual contribution window is still pending.
+
 ## [1.17.0] - 2026-12-13
 
 ### Added
