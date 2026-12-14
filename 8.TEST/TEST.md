@@ -434,3 +434,4 @@
 | 2026-12-14 22:14 | 建立 1.18.0 测试表；登记能力 hook/召唤探针、真实「唤起」路径、双版本构建、完整 AutoSlayer victory 与最终加载 |
 | 2026-12-15 01:20 | 建立 1.19.0 测试表；登记奥斯提/图表/帮助探针、语言键检查、双版本构建、完整 AutoSlayer victory 与最终加载 |
 | 2026-12-15 03:40 | 建立 1.20.0 测试表；登记 ReviewFixProbe 70/70、六轮探针日志、双版本构建、完整 AutoSlayer victory 与发布门禁 |
+| 2026-12-15 04:33 | 登记最终 DLL 复测：能量恢复后的双版本构建、HelpProbe 独立重跑、独立审计探针 20/20、ReviewFixProbe 70/70 与完整 AutoSlayer victory；保留 run7 至 run10 与 final2 的失败/无效过程 |
