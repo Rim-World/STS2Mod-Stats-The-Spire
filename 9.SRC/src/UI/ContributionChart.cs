@@ -102,68 +102,6 @@ public partial class ContributionChart : VBoxContainer
         => a.EffectiveBlock + a.PetAbsorbed + a.ModifierBlock + a.MitigatedByDebuff
          + a.MitigatedByBuff + a.MitigatedByStrReduction + a.UpgradeBlock;
 
-    /// <summary>
-    /// Display-only view for the Defense section. New records store all Osty
-    /// absorption on the OSTY parent; legacy records may still carry it on
-    /// summon-source child rows. Sum both, show one Osty total, and leave the
-    /// attack and PetWasted fields on child rows untouched.
-    /// </summary>
-    private static IReadOnlyDictionary<string, ContributionAccum> BuildDefenseDisplayView(
-        IReadOnlyDictionary<string, ContributionAccum> data)
-    {
-        string? parentKey = null;
-        ContributionAccum? parent = null;
-        bool hasChildAbsorption = false;
-
-        foreach (var (key, accum) in data)
-        {
-            if (accum.SourceId == "OSTY" && accum.OriginSourceId == null)
-            {
-                parentKey = key;
-                parent = accum;
-            }
-            else if (accum.OriginSourceId == "OSTY" && accum.PetAbsorbed > 0)
-            {
-                hasChildAbsorption = true;
-            }
-        }
-
-        if (!hasChildAbsorption) return data;
-
-        var view = new Dictionary<string, ContributionAccum>(data);
-        int childAbsorption = 0;
-        foreach (var (key, accum) in data)
-        {
-            if (accum.OriginSourceId != "OSTY" || accum.PetAbsorbed <= 0) continue;
-            childAbsorption += accum.PetAbsorbed;
-            var clone = accum.Clone();
-            clone.PetAbsorbed = 0;
-            view[key] = clone;
-        }
-
-        if (parent != null && parentKey != null)
-        {
-            var parentClone = parent.Clone();
-            // Pre-1.19 LIFO absorption wrote consumed HP to child rows and only
-            // the stack remainder to the OSTY parent. Those portions are
-            // disjoint, so the display total is the sum.
-            parentClone.PetAbsorbed += childAbsorption;
-            view[parentKey] = parentClone;
-        }
-        else
-        {
-            var displayKey = view.ContainsKey("OSTY") ? "OSTY\u0001__display" : "OSTY";
-            view[displayKey] = new ContributionAccum
-            {
-                SourceId = "OSTY",
-                SourceType = "pet",
-                PetAbsorbed = childAbsorption,
-            };
-        }
-
-        return view;
-    }
-
     private static bool IsNegativeRow(RowMode mode)
         => mode == RowMode.NegativeOnly || mode == RowMode.NegativePetWasted;
 
@@ -245,7 +183,7 @@ public partial class ContributionChart : VBoxContainer
         _rowCounter = 0;
 
         if (category == Category.Defense)
-            data = BuildDefenseDisplayView(data);
+            data = ContributionDisplayViews.BuildDefenseView(data);
 
         // Separate top-level entries and sub-entries (cards with OriginSourceId)
         var topLevel = new List<(ContributionAccum accum, int value)>();

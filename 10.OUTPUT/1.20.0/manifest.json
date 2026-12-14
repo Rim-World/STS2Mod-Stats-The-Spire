@@ -1,0 +1,17 @@
+{
+  "id": "sts2_statsthespire_local",
+  "name": "Stats the Spire",
+  "author": "steam@再玩小卡组找人弄你\ngithub@Rim-World",
+  "description": "Per-combat contribution charts with separate Osty summon and absorption stats, Max HP tracking, career stats, run history analysis, monster intent state machine, and in-run probability indicators - all local, no network. UI follows the game in 13 interface languages. Requires STS2-RitsuLib 0.6.21. One build supports STS2 v0.111.1 and v0.115.0; v0.113.1 and v0.114.0 are historical only.",
+  "version": "1.20.0",
+  "has_dll": true,
+  "has_pck": true,
+  "affects_gameplay": false,
+  "min_game_version": "0.111.1",
+  "dependencies": [
+    {
+      "id": "STS2-RitsuLib",
+      "min_version": "0.6.21"
+    }
+  ]
+}

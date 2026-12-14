@@ -165,7 +165,7 @@ public static partial class L
         ["contrib.help_str_reduce"] = "Mitigado por Redução de Força: ataques inimigos enfraquecidos porque a fonte reduziu a Força do inimigo",
         ["contrib.help_self"] = "Dano Próprio: PV perdidos por Oferenda / Sangria / etc. Exibido como barra vermelha, mas excluído do % de defesa para que os totais nunca passem de 100%.",
         ["contrib.help_pet"] = "Mascote Absorvido: PV realmente perdidos por Ostheo ou Guppi para absorver dano pelo jogador; dano bloqueado e excessivo são excluídos.",
-        ["contrib.help_summon"] = "Vincular: PV máximos que a fonte realmente adicionou a Ostheo. Não é dano absorvido e não entra na defesa total.",
+        ["contrib.help_summon"] = "Vincular: valor de invocação acumulado atribuído à fonte após os modificadores. Não são os PV máximos atuais de Ostheo, nem dano absorvido, e não entram na defesa total.",
         ["contrib.help_pet_waste"] = "Mascote Desperdiçado: PV restantes de Ostheo destruídos por Fragmentos Ósseos ou Sacrifício. Exibido como uma linha vermelha separada e subtraído da defesa total.",
         ["contrib.help_energy"] = "Energia Obtida: energia extra concedida (ou economizada) pela fonte",
         ["contrib.help_heal"] = "PV Curados: PV realmente restaurados, incluindo a cura que acompanha um aumento de PV Máximos",

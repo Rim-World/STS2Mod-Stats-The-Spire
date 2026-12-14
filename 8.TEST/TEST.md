@@ -2,8 +2,32 @@
 
 本文件登记开发过程中的测试工具、日志与测试数据。版本目录为 `8.TEST/<version>/`。
 
-分卷：`001-测试文件登记.md`（1.4.0 至 1.6.1）、`002-测试文件登记.md`（1.7.0 至 1.9.1）、`003-测试文件登记.md`（1.9.2 至 1.13.1）。本文件为最新分卷（1.13.2 至 1.19.0）。
- 
+分卷：`001-测试文件登记.md`（1.4.0 至 1.6.1）、`002-测试文件登记.md`（1.7.0 至 1.9.1）、`003-测试文件登记.md`（1.9.2 至 1.13.1）。本文件为最新分卷（1.13.2 至 1.20.0）。
+
+## 1.20.0
+
+| 文件名 | 创建时间 | 是否清理 | 文件大小(KB) | 用途 | 引用和复用 |
+|---|---|---|---|---|---|
+| `ReviewFixProbe/` | 2026-12-15 02:57 | 否 | 285 | 1.20.0 定向探针：手抽数值修正、召唤来源/边界/多来源、共享显示视图、自动补丁诊断；目录整体登记；最终 `pass=70 fail=0` | 是 |
+| `logs/build-v115-final.log` | 2026-12-15 04:14 | 否 | 4 | 最终 DLL 的 v0.115.0 Release 构建日志；0 错误、7 个既有警告、856,576 字节 | 是 |
+| `logs/build-v111-final.log` | 2026-12-15 04:14 | 否 | 5 | 最终 DLL 的 v0.111.1 独立构建日志；0 错误、7 个既有警告、SHA-256 与 v0.115.0 一致 | 是 |
+| `logs/probe-run1.log` | 2026-12-15 03:05 | 否 | 7 | 首次无头启动；缺 Steam AppID 导致初始化失败，未运行探针 | 否 |
+| `logs/probe-run2.log` | 2026-12-15 03:03 | 否 | 8575 | 首轮探针 `pass=58 fail=0`；含 49k 条重复继承缺口日志，后续已优化 | 是 |
+| `logs/probe-run3.log` | 2026-12-15 03:07 | 否 | 705 | 第二轮探针；复活同步完成导致早期记录断言无效，`pass=59 fail=2` | 是 |
+| `logs/probe-run4.log` | 2026-12-15 03:12 | 否 | 707 | 第三轮探针；`OstySummonPatch` finalizer 缺目标导致整类未安装，召唤全 0 | 是 |
+| `logs/probe-run5.log` | 2026-12-15 03:15 | 否 | 708 | 第四轮探针；finalizer 仍失败，确认需显式 `[HarmonyPatch]` 目标 | 是 |
+| `logs/probe-run6.log` | 2026-12-15 03:17 | 否 | 707 | 最终 v0.115.0 探针；`RESULT PASS pass=70 fail=0`；33 个手抽 override、404 个第三方 hook、0 失败、1 个共享补丁、6 个继承缺口 | 是 |
+| `logs/probe-run7-energy-fix.log` | 2026-12-15 03:49 | 否 | 521 | 恢复能量归因后首次重跑；与独立子代理 HelpProbe 重叠被提前退出，无 ReviewFixProbe RESULT | 否 |
+| `logs/probe-run8-energy-fix.log` | 2026-12-15 03:55 | 否 | 712 | 恢复能量归因后重跑；AutoSlay 启动抖动，停在主菜单，`Room type not assigned`、EXIT=1 | 否 |
+| `logs/probe-run9-energy-fix.log` | 2026-12-15 03:58 | 否 | 702 | seed 71402 的 Standard 随机选到 Hermit，Ancient 事件前 `Room type not assigned`；非补丁断言失败 | 否 |
+| `logs/probe-run10-final.log` | 2026-12-15 04:09 | 否 | 685 | 最终 DLL 首次重跑；停在 Defect 选人界面（`Parameter "t" is null`），无断言、无 RESULT，判为无效运行 | 否 |
+| `logs/probe-run11-final.log` | 2026-12-15 04:14 | 否 | 574 | 最终 DLL（`dd7a412b…`）重跑成功；`RESULT PASS pass=70 fail=0`、EXIT=0；404/404、33/33、0 失败、1 共享补丁、6 继承缺口 | 是 |
+| `logs/fullrun-71401-120.log` | 2026-12-15 03:19 | 否 | 543 | 未部署 AutoSlay 门时启动；停留在主菜单，未开始跑局；保留为启动故障证据 | 否 |
+| `logs/fullrun-71401-120-final.log` | 2026-12-15 03:28 | 否 | 1266 | 最终 v0.115.0 完整 AutoSlayer 种子 71401；部署 1.20.0 与 AutoSlay 门；`outcome=victory, Defect, act=3/3, floor=49`、`Run completed successfully`、`EXIT=0`；无本 Mod 未处理异常；自动补丁 `404/404`、`33/33`、1 共享、6 继承缺口 | 是 |
+| `logs/fullrun-71401-120-final2.log` | 2026-12-15 04:17 | 否 | 518 | 恢复能量归因后的首次完整跑局尝试；停在 Loadout 启动预加载，无 AutoSlay 开始与退出码；判为游戏加载卡死，无效运行（对应快照已由 final3 替代） | 否 |
+| `logs/fullrun-71401-120-final3.log` | 2026-12-15 04:23 | 否 | 1271 | 最终 DLL（`dd7a412b…`）完整 AutoSlayer 种子 71401：`outcome=victory, Defect, act=3/3, floor=49`、`victory=True`、`Run completed successfully`、`EXIT=0`；无未处理异常；404/404、33/33、0 失败、1 共享、6 继承缺口 | 是 |
+
+
 ## 1.19.0
 
 | 文件名 | 创建时间 | 是否清理 | 文件大小(KB) | 用途 | 引用和复用 |
@@ -409,3 +433,4 @@
 | 2026-12-13 05:40 | 登记 v0.111.1 完整跑局、最大生命值/帮助探针、测试门与干净加载 |
 | 2026-12-14 22:14 | 建立 1.18.0 测试表；登记能力 hook/召唤探针、真实「唤起」路径、双版本构建、完整 AutoSlayer victory 与最终加载 |
 | 2026-12-15 01:20 | 建立 1.19.0 测试表；登记奥斯提/图表/帮助探针、语言键检查、双版本构建、完整 AutoSlayer victory 与最终加载 |
+| 2026-12-15 03:40 | 建立 1.20.0 测试表；登记 ReviewFixProbe 70/70、六轮探针日志、双版本构建、完整 AutoSlayer victory 与发布门禁 |

@@ -77,6 +77,7 @@ public static class CommunityStatsMod
         // metric hook, or hotkey installation.
         TryInstall("relic hooks", () => RelicHookContextPatcher.PatchAll(_harmony));
         TryInstall("power hooks", () => PowerHookContextPatcher.PatchAll(_harmony));
+        TryInstall("hand-draw modifier hooks", () => HandDrawAutoPatcher.Attach(_harmony));
         TryInstall("orb turn-end", () => OrbPassivePatch.PatchOrbTurnEndTriggers(_harmony));
         TryInstall("orb evoke", () => OrbEvokePatch.PatchOrbEvokeMethods(_harmony));
         TryInstall("killing blow", () => KillingBlowPatcher.PatchAll(_harmony));

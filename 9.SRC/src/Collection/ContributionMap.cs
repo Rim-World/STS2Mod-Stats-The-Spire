@@ -15,7 +15,7 @@ public class ContributionAccum
     public int ModifierDamage { get; set; }      // from additive/multiplicative modifiers (Strength, etc.)
     public int EffectiveBlock { get; set; }      // actual damage mitigated by block
     public int PetAbsorbed { get; set; }         // HP lost by Osty/Wuppy to absorb damage for the player
-    public int PetSummoned { get; set; }         // Max HP actually added to Osty by this source
+    public int PetSummoned { get; set; }         // Cumulative modified summon value credited to this source
     public int PetWasted { get; set; }           // remaining Osty HP destroyed by an intentional kill
     public int ModifierBlock { get; set; }       // from additive/multiplicative block modifiers (Dexterity, etc.)
     public int MitigatedByDebuff { get; set; }   // damage prevented by Weak/etc on enemies
@@ -303,43 +303,54 @@ public class ContributionMap
     }
 
     /// <summary>
-    /// Distribute a total modifier amount across all sources of a power proportionally.
-    /// Returns list of (sourceId, sourceType, allocatedAmount).
+    /// Distribute a total modifier amount across all sources of a power
+    /// proportionally, using the largest-remainder method. When the map has
+    /// no entry the amount stays on the power row. A negative total is split
+    /// by magnitude and negated (used for negative hand-draw modifiers).
     /// </summary>
     public List<(string sourceId, string sourceType, int amount)> DistributeByPowerSources(
         string powerId, int totalAmount)
     {
-        var result = new List<(string, string, int)>();
         var sources = _powerSources.GetValueOrDefault(powerId);
         if (sources == null || sources.Count == 0)
-        {
-            // No known sources — attribute to power itself
-            result.Add((powerId, "power", totalAmount));
-            return result;
-        }
+            return new List<(string, string, int)> { (powerId, "power", totalAmount) };
         if (sources.Count == 1)
-        {
-            result.Add((sources[0].SourceId, sources[0].SourceType, totalAmount));
-            return result;
-        }
+            return new List<(string, string, int)> { (sources[0].SourceId, sources[0].SourceType, totalAmount) };
 
-        // Proportional distribution by recorded amount
-        int totalRecorded = 0;
-        foreach (var s in sources) totalRecorded += Math.Max(s.Amount, 1);
+        var weights = new List<(string sourceId, string sourceType, int weight)>(sources.Count);
+        foreach (var source in sources)
+            weights.Add((source.SourceId, source.SourceType, Math.Max(source.Amount, 1)));
+        return ContributionAllocation.Allocate(weights, totalAmount);
+    }
 
-        int allocated = 0;
-        for (int i = 0; i < sources.Count; i++)
+    /// <summary>
+    /// Next source for an effect-hook draw when the active power has several
+    /// recorded sources. Each source holds tickets equal to its recorded
+    /// amount; draws take the next ticket in a stable ring so the split
+    /// follows the recorded proportions over repeated draws without knowing
+    /// the total in advance. Single-source powers keep their existing path.
+    /// </summary>
+    public (string sourceId, string sourceType)? NextPowerDrawSource(string powerId)
+    {
+        var sources = _powerSources.GetValueOrDefault(powerId);
+        if (sources == null || sources.Count == 0) return null;
+        if (sources.Count == 1) return (sources[0].SourceId, sources[0].SourceType);
+
+        long totalWeight = 0;
+        foreach (var source in sources) totalWeight += Math.Max(source.Amount, 1);
+        if (totalWeight <= 0) return (sources[0].SourceId, sources[0].SourceType);
+
+        long cursor = _powerDrawCursor.GetValueOrDefault(powerId);
+        long position = cursor % totalWeight;
+        _powerDrawCursor[powerId] = (position + 1) % totalWeight;
+
+        long boundary = 0;
+        foreach (var source in sources)
         {
-            int share;
-            if (i == sources.Count - 1)
-                share = totalAmount - allocated; // remainder to last
-            else
-                share = (int)((long)totalAmount * Math.Max(sources[i].Amount, 1) / totalRecorded);
-            if (share > 0)
-                result.Add((sources[i].SourceId, sources[i].SourceType, share));
-            allocated += share;
+            boundary += Math.Max(source.Amount, 1);
+            if (position < boundary) return (source.SourceId, source.SourceType);
         }
-        return result;
+        return (sources[^1].SourceId, sources[^1].SourceType);
     }
 
     public PowerSource? GetDebuffSource(int creatureHash, string powerId)
@@ -643,6 +654,10 @@ public class ContributionMap
 
     private readonly List<(string sourceId, string sourceType, int count)> _pendingHandDrawBonus = new();
 
+    // Stable weighted round-robin cursors for effect-hook draws from a
+    // multi-source power. Cleared with the rest of the combat state.
+    private readonly Dictionary<string, long> _powerDrawCursor = new();
+
     public void RecordHandDrawBonus(string sourceId, string sourceType, int extraDraw)
     {
         if (extraDraw != 0)
@@ -650,9 +665,9 @@ public class ContributionMap
     }
 
     /// <summary>
-    /// Signed net of planned extra hand draws. Negative modifiers (Big
-    /// Mushroom, Amnesia, Mind Rot) reduce the pool; only a positive net can
-    /// consume actual cards beyond the base five.
+    /// Sum of pending entries. Before <see cref="FinalizeHandDrawPlan"/> this
+    /// is the signed net of the recorded modifiers; after finalization it is
+    /// the number of actual extra cards planned for consumption.
     /// </summary>
     public int PendingHandDrawNet
     {
@@ -662,6 +677,68 @@ public class ContributionMap
             foreach (var entry in _pendingHandDrawBonus) net += entry.count;
             return net;
         }
+    }
+
+    /// <summary>
+    /// Convert signed ModifyHandDraw increments into a consumer plan once the
+    /// final hand size is known. Negative entries reduce the positive pool;
+    /// the remaining actual extra cards are split among positive sources with
+    /// the largest-remainder method. If the game's actual extra count exceeds
+    /// the known net (for example another mod changed the aggregate directly),
+    /// the unexplained difference is kept as UNTRACKED instead of silently
+    /// dropping cards. Actual hand-limit truncation remains uncounted because
+    /// OnCardDrawn only consumes one plan slot per extra card really drawn.
+    /// </summary>
+    public void FinalizeHandDrawPlan(int actualExtraDraws)
+    {
+        var captured = new List<(string sourceId, string sourceType, int count)>(_pendingHandDrawBonus);
+        _pendingHandDrawBonus.Clear();
+        if (actualExtraDraws <= 0) return;
+
+        int signedNet = 0;
+        foreach (var entry in captured) signedNet += entry.count;
+        int knownNet = Math.Max(0, signedNet);
+        // Known sources can only earn the net amount left after negative
+        // modifiers. Any actual extra beyond that net is unrelated to what we
+        // recorded, so it goes to UNTRACKED without diluting or inflating the
+        // known sources' share.
+        int knownPart = Math.Min(actualExtraDraws, knownNet);
+        int gap = actualExtraDraws - knownPart;
+
+        var positiveOrder = new List<(string sourceId, string sourceType)>();
+        var positiveCounts = new Dictionary<(string, string), int>();
+        foreach (var entry in captured)
+        {
+            if (entry.count <= 0 || string.IsNullOrEmpty(entry.sourceId)) continue;
+            var key = (entry.sourceId, entry.sourceType);
+            if (!positiveCounts.ContainsKey(key))
+            {
+                positiveCounts[key] = 0;
+                positiveOrder.Add(key);
+            }
+            positiveCounts[key] += entry.count;
+        }
+
+        if (knownPart > 0 && positiveOrder.Count > 0)
+        {
+            var weights = new List<(string sourceId, string sourceType, int weight)>(positiveOrder.Count);
+            foreach (var key in positiveOrder)
+                weights.Add((key.sourceId, key.sourceType, positiveCounts[key]));
+
+            var allocations = ContributionAllocation.Allocate(weights, knownPart);
+            foreach (var entry in allocations)
+            {
+                if (entry.amount > 0)
+                    _pendingHandDrawBonus.Add((entry.sourceId, entry.sourceType, entry.amount));
+            }
+        }
+        else if (knownPart > 0)
+        {
+            gap += knownPart;
+        }
+
+        if (gap > 0)
+            _pendingHandDrawBonus.Add(("UNTRACKED", "untracked", gap));
     }
 
     /// <summary>
@@ -682,64 +759,6 @@ public class ContributionMap
     }
 
     public void ClearPendingHandDrawBonus() => _pendingHandDrawBonus.Clear();
-
-    // ── Osty HP Source LIFO Stack ─────────────────────────────
-    // Tracks which card/relic summoned Osty HP, consumed LIFO when Osty takes damage.
-
-    private readonly List<OstyHpEntry> _ostyHpStack = new();
-
-    public class OstyHpEntry
-    {
-        public string SourceId = "";
-        public string SourceType = "";
-        public int Remaining;
-    }
-
-    public void PushOstyHp(string sourceId, string sourceType, int amount)
-    {
-        if (amount <= 0) return;
-        _ostyHpStack.Add(new OstyHpEntry { SourceId = sourceId, SourceType = sourceType, Remaining = amount });
-    }
-
-    /// <summary>
-    /// Consume Osty HP from the stack (LIFO) and return per-source consumption.
-    /// </summary>
-    public List<(string SourceId, string SourceType, int Amount)> ConsumeOstyHp(int damage)
-    {
-        var result = new List<(string, string, int)>();
-        var remaining = damage;
-
-        // LIFO: consume from end of list
-        for (int i = _ostyHpStack.Count - 1; i >= 0 && remaining > 0; i--)
-        {
-            var entry = _ostyHpStack[i];
-            if (entry.Remaining <= 0) continue;
-
-            var consumed = Math.Min(entry.Remaining, remaining);
-            result.Add((entry.SourceId, entry.SourceType, consumed));
-            entry.Remaining -= consumed;
-            remaining -= consumed;
-        }
-
-        // Cleanup empty entries
-        _ostyHpStack.RemoveAll(e => e.Remaining <= 0);
-        return result;
-    }
-
-    /// <summary>
-    /// Returns total remaining HP in the Osty LIFO stack.
-    /// </summary>
-    public int GetRemainingOstyHpTotal()
-    {
-        int total = 0;
-        foreach (var entry in _ostyHpStack) total += entry.Remaining;
-        return total;
-    }
-
-    public void ClearOstyHpStack()
-    {
-        _ostyHpStack.Clear();
-    }
 
     // ── Doom HP Capture ─────────────────────────────────────
     // Captures enemy HP before Doom kills them, so we can attribute damage.
@@ -978,6 +997,7 @@ public class ContributionMap
     public void Clear()
     {
         _powerSources.Clear();
+        _powerDrawCursor.Clear();
         _creatureDebuffSources.Clear();
         _debuffLayers.Clear();
         _playerBuffSources.Clear();
@@ -996,7 +1016,6 @@ public class ContributionMap
         _generatedAndFreedCards.Clear();
         _isFromGainMaxHp = false;
         _pendingHandDrawBonus.Clear();
-        _ostyHpStack.Clear();
         _pendingDoomHp.Clear();
         _doomStacks.Clear();
         _orbSources.Clear();

@@ -10,7 +10,7 @@ namespace CommunityStats.Config;
 /// </summary>
 public static class ModConfig
 {
-    public const string ModVersion = "1.19.0";
+    public const string ModVersion = "1.20.0";
 
     // Feature toggles
     public static FeatureToggles Toggles { get; set; } = new();

@@ -1,0 +1,14 @@
+{
+  "id": "sts2_review_fix_probe_1200",
+  "name": "StatsTheSpire Review Fix Probe 1.20.0",
+  "author": "test",
+  "description": "Test-only probe for hand-draw modifier attribution, summon boundary/source resolution, allocation and display views.",
+  "version": "1.20.0",
+  "has_dll": true,
+  "has_pck": false,
+  "affects_gameplay": false,
+  "min_game_version": "0.111.1",
+  "dependencies": [
+    { "id": "sts2_statsthespire_local", "min_version": "1.19.0" }
+  ]
+}

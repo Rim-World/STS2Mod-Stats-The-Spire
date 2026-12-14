@@ -4,6 +4,7 @@
 
 | 时间 | 名称 | 版本 | 大小 | 说明 |
 |---|---|---|---|---|
+| 2026-12-15 03:30 | `sts2_statsthespire_local.dll` + `sts2_statsthespire_local.pck` | 1.20.0 | DLL 856,576 字节；PCK 704,440 字节 | 按 082-R 审阅修复：手抽数值修正覆盖原版与第三方 `ModifyHandDraw`/`ModifyHandDrawLate`，正负净额与多来源；`PetSummoned` 改为累计修正召唤值并在 `Hook.AfterSummon` 记账；`SicEmPower` 来源解析；删除 LIFO HP 栈；自动补丁失败重试与共享/继承诊断；旧数据共享展示视图；v0.111.1/v0.115.0 构建哈希一致；DLL SHA-256 `dd7a412b60582ef497d62d150d210e82ebec3fad1ec4a4406d768fbdc4b3e6b4`；PCK SHA-256 `a1be2a7b60b6651d46bf5e72e3e9fab62069fdb88f371eebcca39b597938021f`；v0.115.0 探针 70/70；完整 AutoSlayer 71401 victory、Defect、3/3 幕、49 层、EXIT=0；v0.111.1 仅构建、运行未验证；用户视觉未验证 |
 | 2026-12-15 01:21 | `sts2_statsthespire_local.dll` + `sts2_statsthespire_local.pck` | 1.19.0 | DLL 849,408 字节；PCK 704,440 字节 | 奥斯提吸收汇总为防御区一条总计；新增独立「召唤」分区，按卡牌、遗物、药水与能力展示实际最大生命值增加；旧 JSON 父条余量与子条分部相加且不改写旧文件；v0.111.1/v0.115.0 构建哈希一致；DLL SHA-256 `e18691c8f790df8ad99db5cd8f1501c94f9f828b5fd09e840cab3107324cc8bc`；PCK SHA-256 `a1be2a7b60b6651d46bf5e72e3e9fab62069fdb88f371eebcca39b597938021f`；v0.115.0 探针 28/28、图表探针 PASS、帮助探针 PASS、完整 AutoSlayer victory；v0.111.1 仅构建、运行未验证 |
 | 2026-12-14 22:14 | `sts2_statsthespire_local.dll` + `sts2_statsthespire_local.pck` | 1.18.0 | DLL 842,752 字节；PCK 704,440 字节 | 第三方 Mod 能力 hook 自动接入来源上下文；观者「猛虎下山」抽牌不再进入 `UNTRACKED`；能力来源的奥斯提召唤与药水/多来源分摊；v0.111.1/v0.115.0 构建哈希一致；DLL SHA-256 `5e43a6a4fb80553df2ea952c0685554c7c2f82b31cac97956fa7907232e3d61a`；PCK SHA-256 `a1be2a7b60b6651d46bf5e72e3e9fab62069fdb88f371eebcca39b597938021f`；v0.115.0 探针 15/15、完整 AutoSlayer victory；v0.111.1 运行待切版本 |
 | 2026-12-14 20:09 | `sts2_statsthespire_local.dll` + `sts2_statsthespire_local.pck` | 1.17.1 | DLL 840,192 字节；PCK 704,440 字节 | 黯淡匕首来源名称解析三档标题；聚合行显示「黯淡匕首」；官方 718 卡、事件 32、无色 138、先古 21 名称失败 0；图表名称行 PASS；v0.111.1/v0.115.0 构建哈希一致；DLL SHA-256 `cd74aae340cbe28cf1e84a81941b12f14d2f729c6a1d2e1457c64824cd2d1198`；PCK SHA-256 `a1be2a7b60b6651d46bf5e72e3e9fab62069fdb88f371eebcca39b597938021f`；用户视觉未验证 |
@@ -17,7 +18,7 @@
 | 2026-11-29 23:39 | `sts2_statsthespire_local.dll` | 1.15.1 | 807,936 字节 | 设置页 13 套语言说明删除语言数量与语言名单；贡献面板自动打开默认开启，当前用户偏好改为 `true`；双版本构建 0 错误、7 个既有警告；SHA-256 `0a544a5130fba8282d2e65b95944dc731484aa35df73117cec941974e951fe9e`；安装后 `v1.15.1 initializing`、827/459、`Ctrl+F8` 注册；门禁 12/12；用户实机视觉未确认 |
 | 2026-11-29 21:59 | `sts2_statsthespire_local.dll` | 1.15.0 | 812,032 字节 | 新增 11 套界面语言：日语、韩语、德语、法语、意大利语、卡斯蒂利亚西班牙语、拉丁美洲西班牙语、巴西葡萄牙语、俄语、波兰语与印尼语；专名读取游戏 v0.114.0 官方本地化；土耳其语、泰语、阿拉伯语回退英文；双版本构建 0 错误、7 个既有警告；SHA-256 `c613b5116db00790faf39df9c4940b9f03ff46386acb65ec067ae2de3816efe0`；119 项全语言探针与 11 张 2560×1440 截图 PASS；安装后 `v1.15.0 initializing`、756 条绑定、423 个目标、`Ctrl+F8` 注册；用户 2026-11-29 实机验收 PASS |
 
-当前 `10.OUTPUT` 含 1.15.0 至 1.19.0。超过三个版本的目录仍保留，清理前等待用户许可。
+当前 `10.OUTPUT` 含 1.15.0 至 1.20.0。超过三个版本的目录仍保留，清理前等待用户许可。
 
 ## 目录约定
 

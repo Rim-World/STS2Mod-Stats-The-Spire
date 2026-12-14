@@ -165,7 +165,7 @@ public static partial class L
         ["contrib.help_str_reduce"] = "Mitigado por reducción de fuerza: ataques enemigos debilitados porque la fuente redujo la Fuerza enemiga",
         ["contrib.help_self"] = "Daño propio: PV perdidos por Ofrenda / Baño de sangre / etc. Se muestra como una barra roja, pero se excluye del % de defensa para que los totales nunca superen el 100 %.",
         ["contrib.help_pet"] = "Absorbido por mascota: PV que Puro Hueso o Camakrilito perdieron realmente para absorber daño por el jugador; se excluyen el daño bloqueado y el daño excedente.",
-        ["contrib.help_summon"] = "Invocación: PV máximos que la fuente añadió realmente a Puro Hueso. No son daño absorbido y no cuentan en la defensa total.",
+        ["contrib.help_summon"] = "Invocación: valor de invocación acumulado que se atribuye a la fuente tras los modificadores. No son los PV máximos actuales de Puro Hueso, ni daño absorbido, y no cuentan en la defensa total.",
         ["contrib.help_pet_waste"] = "Desperdicio de mascota: PV restantes de Puro Hueso destruidos por Fragmentos óseos o Sacrificio. Se muestra como una fila roja aparte y se resta de la defensa total.",
         ["contrib.help_energy"] = "Energía obtenida: energía adicional otorgada (o ahorrada) por la fuente",
         ["contrib.help_heal"] = "PV curados: PV restaurados realmente, incluida la curación que acompaña a un aumento de PV máx.",

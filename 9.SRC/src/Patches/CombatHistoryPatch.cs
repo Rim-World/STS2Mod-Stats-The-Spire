@@ -2807,55 +2807,17 @@ public static class PaleBlueDotPowerContextPatch
 }
 
 // ═══════════════════════════════════════════════════════════
-// ModifyHandDraw extra draw tracking (PaleBlueDot, Tyranny)
-// Records extra draws from powers that modify hand draw count.
+// Energy gained from per-turn power/relic modifiers
+// Hook.AfterEnergyReset fires once per player turn. The max-energy
+// property getter fires on every read, so attribution is recorded here
+// instead of postfixing ModifyMaxEnergy. This patch previously lived in
+// HandDrawBonusPatch; it was restored as its own class when the hand-draw
+// whitelist was removed.
 // ═══════════════════════════════════════════════════════════
 
 [HarmonyPatch]
-public static class HandDrawBonusPatch
+public static class EnergyResetAttributionPatch
 {
-    [HarmonyPatch(typeof(TyrannyPower), nameof(TyrannyPower.ModifyHandDraw))]
-    [HarmonyPostfix]
-    public static void AfterTyrannyDraw(decimal __result, TyrannyPower __instance,
-        Player player, decimal count)
-    {
-        Safe.Run(() =>
-        {
-            if (player != __instance.Owner.Player) return;
-            int extra = (int)(__result - count);
-            if (extra <= 0) return;
-            var source = ContributionMap.Instance.GetPowerSource(__instance.Id.Entry);
-            if (source != null)
-                ContributionMap.Instance.RecordHandDrawBonus(source.SourceId, source.SourceType, extra);
-        });
-    }
-
-    [HarmonyPatch(typeof(DemesnePower), nameof(DemesnePower.ModifyHandDraw))]
-    [HarmonyPostfix]
-    public static void AfterDemesneDraw(decimal __result, DemesnePower __instance,
-        Player player, decimal count)
-    {
-        Safe.Run(() =>
-        {
-            if (player != __instance.Owner.Player) return;
-            int extra = (int)(__result - count);
-            if (extra <= 0) return;
-            var source = ContributionMap.Instance.GetPowerSource(__instance.Id.Entry);
-            if (source != null)
-                ContributionMap.Instance.RecordHandDrawBonus(source.SourceId, source.SourceType, extra);
-        });
-    }
-
-    // Fix 3.4 v2 (Round 14 v5): Demesne/Friendship's ModifyMaxEnergy is a
-    // PROPERTY GETTER (PlayerCombatState.MaxEnergy => Hook.ModifyMaxEnergy(...)),
-    // which fires on EVERY read — UI refresh, card cost check, AI decision, etc.
-    // Postfixing ModifyMaxEnergy inflated EnergyGained by a large multiplier
-    // (once per read, not once per turn).
-    //
-    // Correct attribution point: Hook.AfterEnergyReset, which fires exactly
-    // once per player turn after energy is reset. Iterate player's powers,
-    // find each one that contributes to MaxEnergy, and credit its source card
-    // by its Amount. Centralized so adding new energy-bonus powers is trivial.
     [HarmonyPatch(typeof(Hook), nameof(Hook.AfterEnergyReset))]
     [HarmonyPostfix]
     public static void AfterEnergyResetAttribution(CombatStateType combatState, Player player)
@@ -2879,9 +2841,6 @@ public static class HandDrawBonusPatch
                 }
                 else if (power is PyrePower pyre)
                 {
-                    // Round 14 v5 review §5: Pyre is a Regent modifier-only
-                    // power (ModifyMaxEnergy override) like Demesne/Friendship.
-                    // Without this branch, its energy contribution is lost.
                     bonus = (int)pyre.Amount;
                     powerId = pyre.Id.Entry;
                 }
@@ -2891,20 +2850,13 @@ public static class HandDrawBonusPatch
                 if (source != null)
                     CombatTracker.Instance.AddEnergyBonusDirect(source.SourceId, source.SourceType, bonus);
                 else
-                    // Fallback when no source mapping exists (e.g., power applied outside
-                    // tracked play): credit under the power's own ID.
                     CombatTracker.Instance.AddEnergyBonusDirect(powerId, "power", bonus);
             }
 
-            // Round 15: relics with ModifyMaxEnergy override (SOZU, ECTOPLASM,
-            // PRISMATIC_GEM, SPIKED_GAUNTLETS, WHISPERING_EARRING,
-            // BLOOD_SOAKED_ROSE, PUMPKIN_CANDLE). Call the virtual
-            // ModifyMaxEnergy(player, 0) — relics that override it return
-            // (0 + bonus) = bonus; the default base implementation just
-            // returns amount (0). This lets us pick up any current or future
-            // relic that adds to max energy without a hardcoded list, and
-            // also correctly respects PumpkinCandle's act-guard (it returns 0
-            // when on the wrong act).
+            // Relics with a ModifyMaxEnergy override: call it with 0 to get
+            // the bonus. This covers Sozu, Ectoplasm, Prismatic Gem, Spiked
+            // Gauntlets, Whispering Earring, Blood-Soaked Rose, Pumpkin Candle
+            // and any future relic without a hardcoded list.
             foreach (var relic in player.Relics)
             {
                 if (relic == null) continue;
@@ -2918,174 +2870,6 @@ public static class HandDrawBonusPatch
                 CombatTracker.Instance.AddEnergyBonusDirect(relicId, "relic", relicBonus);
             }
         });
-    }
-
-    [HarmonyPatch(typeof(MachineLearningPower), nameof(MachineLearningPower.ModifyHandDraw))]
-    [HarmonyPostfix]
-    public static void AfterMachineLearningDraw(decimal __result, MachineLearningPower __instance,
-        Player player, decimal count)
-    {
-        Safe.Run(() =>
-        {
-            if (player != __instance.Owner.Player) return;
-            int extra = (int)(__result - count);
-            if (extra <= 0) return;
-            var source = ContributionMap.Instance.GetPowerSource(__instance.Id.Entry);
-            if (source != null)
-                ContributionMap.Instance.RecordHandDrawBonus(source.SourceId, source.SourceType, extra);
-        });
-    }
-
-    [HarmonyPatch(typeof(ToolsOfTheTradePower), nameof(ToolsOfTheTradePower.ModifyHandDraw))]
-    [HarmonyPostfix]
-    public static void AfterToolsOfTheTradeDraw(decimal __result, ToolsOfTheTradePower __instance,
-        Player player, decimal count)
-    {
-        Safe.Run(() =>
-        {
-            if (player != __instance.Owner.Player) return;
-            int extra = (int)(__result - count);
-            if (extra <= 0) return;
-            var source = ContributionMap.Instance.GetPowerSource(__instance.Id.Entry);
-            if (source != null)
-                ContributionMap.Instance.RecordHandDrawBonus(source.SourceId, source.SourceType, extra);
-        });
-    }
-
-    [HarmonyPatch(typeof(DrawCardsNextTurnPower), nameof(DrawCardsNextTurnPower.ModifyHandDraw))]
-    [HarmonyPostfix]
-    public static void AfterDrawCardsNextTurnDraw(decimal __result, DrawCardsNextTurnPower __instance,
-        Player player, decimal count)
-    {
-        Safe.Run(() =>
-        {
-            if (player != __instance.Owner.Player) return;
-            int extra = (int)(__result - count);
-            if (extra <= 0) return;
-            var source = ContributionMap.Instance.GetPowerSource(__instance.Id.Entry);
-            if (source != null)
-                ContributionMap.Instance.RecordHandDrawBonus(source.SourceId, source.SourceType, extra);
-        });
-    }
-
-    [HarmonyPatch(typeof(ClarityPower), nameof(ClarityPower.ModifyHandDraw))]
-    [HarmonyPostfix]
-    public static void AfterClarityDraw(decimal __result, ClarityPower __instance,
-        Player player, decimal count)
-    {
-        Safe.Run(() =>
-        {
-            if (player != __instance.Owner.Player) return;
-            int extra = (int)(__result - count);
-            if (extra <= 0) return;
-            var source = ContributionMap.Instance.GetPowerSource(__instance.Id.Entry);
-            if (source != null)
-                ContributionMap.Instance.RecordHandDrawBonus(source.SourceId, source.SourceType, extra);
-        });
-    }
-
-    // Start the actual hand-draw window after hand draw modifiers complete.
-    // Bonuses are consumed by OnCardDrawn(true) for cards beyond the base 5.
-    [HarmonyPatch(typeof(Hook), nameof(Hook.AfterModifyingHandDraw))]
-    [HarmonyPostfix]
-    public static void AfterModifyingHandDraw()
-    {
-        Safe.Run(() => CombatTracker.Instance.BeginHandDrawAttribution());
-    }
-}
-
-// ═══════════════════════════════════════════════════════════
-// Relic ModifyHandDraw extra draw tracking
-// Records extra draws from relics that modify hand draw count.
-// ═══════════════════════════════════════════════════════════
-
-[HarmonyPatch]
-public static class RelicHandDrawBonusPatch
-{
-    private static void RecordRelicDrawBonus(RelicModel relic, decimal result, decimal count)
-    {
-        Safe.Run(() =>
-        {
-            int extra = (int)(result - count);
-            if (extra <= 0) return;
-            var relicId = relic.Id.Entry;
-            if (!string.IsNullOrEmpty(relicId))
-                ContributionMap.Instance.RecordHandDrawBonus(relicId, "relic", extra);
-        });
-    }
-
-    [HarmonyPatch(typeof(BagOfPreparation), nameof(BagOfPreparation.ModifyHandDraw))]
-    [HarmonyPostfix]
-    public static void AfterBagOfPreparation(decimal __result, BagOfPreparation __instance,
-        Player player, decimal count)
-    {
-        if (player == __instance.Owner) RecordRelicDrawBonus(__instance, __result, count);
-    }
-
-    [HarmonyPatch(typeof(Pocketwatch), nameof(Pocketwatch.ModifyHandDraw))]
-    [HarmonyPostfix]
-    public static void AfterPocketwatch(decimal __result, Pocketwatch __instance,
-        Player player, decimal count)
-    {
-        if (player == __instance.Owner) RecordRelicDrawBonus(__instance, __result, count);
-    }
-
-    [HarmonyPatch(typeof(PaelsBlood), nameof(PaelsBlood.ModifyHandDraw))]
-    [HarmonyPostfix]
-    public static void AfterPaelsBlood(decimal __result, PaelsBlood __instance,
-        Player player, decimal count)
-    {
-        if (player == __instance.Owner) RecordRelicDrawBonus(__instance, __result, count);
-    }
-
-    [HarmonyPatch(typeof(RingOfTheSnake), nameof(RingOfTheSnake.ModifyHandDraw))]
-    [HarmonyPostfix]
-    public static void AfterRingOfTheSnake(decimal __result, RingOfTheSnake __instance,
-        Player player, decimal count)
-    {
-        if (player == __instance.Owner) RecordRelicDrawBonus(__instance, __result, count);
-    }
-
-    [HarmonyPatch(typeof(RingOfTheDrake), nameof(RingOfTheDrake.ModifyHandDraw))]
-    [HarmonyPostfix]
-    public static void AfterRingOfTheDrake(decimal __result, RingOfTheDrake __instance,
-        Player player, decimal count)
-    {
-        if (player == __instance.Owner) RecordRelicDrawBonus(__instance, __result, count);
-    }
-
-    [HarmonyPatch(typeof(SneckoEye), nameof(SneckoEye.ModifyHandDraw))]
-    [HarmonyPostfix]
-    public static void AfterSneckoEye(decimal __result, SneckoEye __instance,
-        Player player, decimal count)
-    {
-        if (player == __instance.Owner) RecordRelicDrawBonus(__instance, __result, count);
-    }
-
-    // ── Round 15: remaining relic draw modifiers (relics.md sweep) ──
-
-    [HarmonyPatch(typeof(BoomingConch), nameof(BoomingConch.ModifyHandDraw))]
-    [HarmonyPostfix]
-    public static void AfterBoomingConch(decimal __result, BoomingConch __instance,
-        Player player, decimal count)
-    {
-        if (player == __instance.Owner) RecordRelicDrawBonus(__instance, __result, count);
-    }
-
-    [HarmonyPatch(typeof(BigMushroom), nameof(BigMushroom.ModifyHandDraw))]
-    [HarmonyPostfix]
-    public static void AfterBigMushroom(decimal __result, BigMushroom __instance,
-        Player player, decimal cardsToDraw)
-    {
-        if (player == __instance.Owner) RecordRelicDrawBonus(__instance, __result, cardsToDraw);
-    }
-
-    [HarmonyPatch(typeof(PollinousCore), nameof(PollinousCore.ModifyHandDraw))]
-    [HarmonyPostfix]
-    public static void AfterPollinousCore(decimal __result, PollinousCore __instance,
-        Player player, decimal count)
-    {
-        if (player == __instance.Owner) RecordRelicDrawBonus(__instance, __result, count);
     }
 }
 
@@ -3407,9 +3191,10 @@ public static class CardGenerationOriginPatch
 }
 
 // ═══════════════════════════════════════════════════════════
-// Osty Summon HP tracking
-// Records the actual Max HP added to Osty, split by source. The same
-// stack remains available for PetWasted's remaining-HP calculation.
+// Osty summon tracking
+// Records the cumulative modified summon value per source. The source
+// weights are saved in the OstyCmd.Summon prefix; the final amount is read
+// at Hook.AfterSummon, after MaxHp, healing and revival have been applied.
 // ═══════════════════════════════════════════════════════════
 
 [HarmonyPatch]
@@ -3418,10 +3203,11 @@ public static class OstySummonPatch
     public sealed class PendingSummon
     {
         public Player Summoner { get; }
-        public List<(string sourceId, string sourceType, int amount)> Shares { get; }
-        public int Actual { get; set; }
+        public List<(string sourceId, string sourceType, int weight)> Shares { get; }
+        public bool Consumed { get; set; }
 
-        public PendingSummon(Player summoner, List<(string sourceId, string sourceType, int amount)> shares)
+        public PendingSummon(Player summoner,
+            List<(string sourceId, string sourceType, int weight)> shares)
         {
             Summoner = summoner;
             Shares = shares;
@@ -3430,175 +3216,257 @@ public static class OstySummonPatch
 
     private static readonly AsyncLocal<Stack<PendingSummon>?> _pendingSummons = new();
 
+    /// <summary>Drop pending claims at combat boundaries and test resets.</summary>
+    public static void ResetPendingSummons() => _pendingSummons.Value = null;
+
     /// <summary>
-    /// Capture the source shares before the game applies Hook.ModifySummonAmount.
-    /// The synchronous hook postfix records the actual amount; the async
-    /// OstyCmd.Summon postfix consumes it without reading a Task result.
+    /// Save the source weights before the game applies Hook.ModifySummonAmount.
+    /// The original amount is not used or truncated here: a modifier can turn a
+    /// zero/fractional request into a successful summon, and the final amount
+    /// is only known at Hook.AfterSummon.
     /// </summary>
     [HarmonyPatch(typeof(OstyCmd), nameof(OstyCmd.Summon))]
     [HarmonyPrefix]
-    public static void BeforeSummon(Player summoner, decimal amount, AbstractModel? source,
+    public static void BeforeSummon(Player summoner, AbstractModel? source,
         out PendingSummon? __state)
     {
         __state = null;
         if (!CombatHistoryPatch.IsLocalPlayer(summoner)) return;
 
-        int summonAmount = (int)amount;
-        if (summonAmount <= 0) return;
-
-        var shares = new List<(string sourceId, string sourceType, int amount)>();
+        List<(string sourceId, string sourceType, int weight)> shares;
         try
         {
-            if (CombatTracker.Instance.ActiveAutoRootId != null)
-            {
-                shares.Add((CombatTracker.Instance.ActiveAutoRootId!,
-                    CombatTracker.Instance.ActiveAutoRootType ?? "card", summonAmount));
-            }
-            else if (source is CardModel card)
-            {
-                shares.Add((card.Id.Entry ?? "unknown", "card", summonAmount));
-            }
-            else if (source is RelicModel relic)
-            {
-                shares.Add((relic.Id.Entry ?? "unknown", "relic", summonAmount));
-            }
-            else if (source is PotionModel potion)
-            {
-                shares.Add((potion.Id.Entry ?? "unknown", "potion", summonAmount));
-            }
-            else if (source is PowerModel power)
-            {
-                // SummonNextTurnPower (Invoke), DevourLifePower, SicEmPower and
-                // future mod powers pass the power itself as the source. Resolve
-                // the card/relic/potion that applied that power. If the source
-                // map is empty, keep the power id instead of "unknown".
-                var distributed = ContributionMap.Instance.DistributeByPowerSources(
-                    power.Id.Entry ?? "unknown", summonAmount);
-                foreach (var entry in distributed)
-                    shares.Add(entry);
-            }
-            else
-            {
-                // Fallback: check power source context (e.g., DevourLifePower, SicEmPower)
-                var powerSrcId = CombatTracker.Instance.ActivePowerSourceId;
-                if (powerSrcId != null)
-                {
-                    shares.Add((powerSrcId,
-                        CombatTracker.Instance.ActivePowerSourceType ?? "card", summonAmount));
-                }
-                else
-                {
-                    shares.Add((CombatTracker.Instance.ActiveCardId ?? "unknown", "card", summonAmount));
-                }
-            }
+            shares = ResolveSourceWeights(source);
         }
         catch (Exception ex)
         {
-            // Never drop a local summon silently if source resolution failed.
-            shares.Add(("UNTRACKED", "untracked", Math.Max(1, summonAmount)));
+            shares = new List<(string, string, int)> { ("UNTRACKED", "untracked", 1) };
             Safe.Warn($"[OstySummonPatch.Prefix] {ex.Message}");
         }
+        if (shares.Count == 0)
+            shares.Add(("UNTRACKED", "untracked", 1));
 
-        if (shares.Count == 0) return;
-        __state = new PendingSummon(summoner, shares);
+        var pending = new PendingSummon(summoner, shares);
         _pendingSummons.Value ??= new Stack<PendingSummon>();
-        _pendingSummons.Value.Push(__state);
+        _pendingSummons.Value.Push(pending);
+        __state = pending;
     }
 
     /// <summary>
-    /// OstyCmd.Summon is async: a postfix __result is the Task, not the
-    /// SummonResult. The synchronous hook runs inside the async body, so
-    /// record the actual value here and consume it in AfterSummon.
+    /// The async method may return a completed Task (for example a zero amount
+    /// early return) or suspend at its first await. A continuation removes the
+    /// pending claim when the Task ends without reaching Hook.AfterSummon, so
+    /// cancellation and exceptions do not leave ghost claims.
     /// </summary>
-    [HarmonyPatch(typeof(Hook), nameof(Hook.ModifySummonAmount))]
+    [HarmonyPatch(typeof(OstyCmd), nameof(OstyCmd.Summon))]
     [HarmonyPostfix]
-    public static void AfterModifySummonAmount(Player summoner, decimal __result)
+    public static void AfterSummonKickoff(Task? __result, PendingSummon? __state)
     {
-        var stack = _pendingSummons.Value;
-        if (stack == null || stack.Count == 0) return;
-        var pending = stack.Peek();
-        if (!ReferenceEquals(pending.Summoner, summoner)) return;
-        pending.Actual = Math.Max(0, (int)__result);
+        if (__state == null || __result == null) return;
+        if (__result.IsCompleted)
+        {
+            if (!__state.Consumed) RemovePending(__state);
+            return;
+        }
+
+        _ = __result.ContinueWith(_ =>
+        {
+            if (!__state.Consumed) RemovePending(__state);
+        }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
     }
 
     [HarmonyPatch(typeof(OstyCmd), nameof(OstyCmd.Summon))]
-    [HarmonyPostfix]
-    public static void AfterSummon(PendingSummon? __state)
+    [HarmonyFinalizer]
+    public static void FinalizeSummon(Exception? __exception)
+    {
+        // Synchronous exceptions never run the postfix; the Task continuation
+        // handles exceptions raised after the first await.
+        if (__exception == null) return;
+        var stack = _pendingSummons.Value;
+        if (stack == null || stack.Count == 0) return;
+        var top = stack.Peek();
+        if (!top.Consumed) stack.Pop();
+    }
+
+    private static List<(string sourceId, string sourceType, int weight)> ResolveSourceWeights(
+        AbstractModel? source)
+    {
+        var shares = new List<(string sourceId, string sourceType, int weight)>();
+        if (CombatTracker.Instance.ActiveAutoRootId != null)
+        {
+            shares.Add((CombatTracker.Instance.ActiveAutoRootId!,
+                CombatTracker.Instance.ActiveAutoRootType ?? "card", 1));
+            return shares;
+        }
+
+        switch (source)
+        {
+            case CardModel card:
+                shares.Add((card.Id.Entry ?? "unknown", "card", 1));
+                return shares;
+            case RelicModel relic:
+                shares.Add((relic.Id.Entry ?? "unknown", "relic", 1));
+                return shares;
+            case PotionModel potion:
+                shares.Add((potion.Id.Entry ?? "unknown", "potion", 1));
+                return shares;
+            case PowerModel power:
+                return ResolvePowerWeights(power);
+        }
+
+        var powerSrcId = CombatTracker.Instance.ActivePowerSourceId;
+        if (powerSrcId != null)
+        {
+            shares.Add((powerSrcId,
+                CombatTracker.Instance.ActivePowerSourceType ?? "card", 1));
+            return shares;
+        }
+        var cardId = CombatTracker.Instance.ActiveCardId;
+        if (cardId != null)
+        {
+            shares.Add((cardId, "card", 1));
+            return shares;
+        }
+        shares.Add(("UNTRACKED", "untracked", 1));
+        return shares;
+    }
+
+    /// <summary>
+    /// Resolve a PowerModel source in priority order: every recorded global
+    /// source with its recorded weight (multi-source split), the active power
+    /// context already resolved by SetPowerContext, the enemy-side debuff head,
+    /// then the power ID. SicEmPower is an enemy debuff and reaches the active
+    /// context or debuff branch; SummonNextTurnPower and DevourLifePower use
+    /// the global map. The final amount is allocated exactly once, at
+    /// Hook.AfterSummon, using these raw weights.
+    /// </summary>
+    private static List<(string sourceId, string sourceType, int weight)> ResolvePowerWeights(
+        PowerModel power)
+    {
+        var result = new List<(string sourceId, string sourceType, int weight)>();
+        var powerId = power.Id?.Entry ?? "";
+        if (string.IsNullOrEmpty(powerId))
+        {
+            result.Add(("UNTRACKED", "untracked", 1));
+            return result;
+        }
+
+        var mapped = ContributionMap.Instance.GetPowerSources(powerId);
+        if (mapped != null && mapped.Count > 0)
+        {
+            foreach (var source in mapped)
+            {
+                if (string.IsNullOrEmpty(source.SourceId)) continue;
+                result.Add((source.SourceId, source.SourceType, Math.Max(source.Amount, 1)));
+            }
+            if (result.Count > 0) return result;
+        }
+
+        if (string.Equals(CombatTracker.Instance.ActivePowerId, powerId, StringComparison.Ordinal)
+            && !string.IsNullOrEmpty(CombatTracker.Instance.ActivePowerSourceId))
+        {
+            result.Add((
+                CombatTracker.Instance.ActivePowerSourceId!,
+                CombatTracker.Instance.ActivePowerSourceType ?? "card",
+                1));
+            return result;
+        }
+
+        try
+        {
+            var owner = power.Owner;
+            if (owner != null)
+            {
+                var debuff = ContributionMap.Instance.GetDebuffHeadSource(
+                    owner.GetHashCode(), powerId);
+                if (debuff != null)
+                {
+                    result.Add((debuff.SourceId, debuff.SourceType, 1));
+                    return result;
+                }
+            }
+        }
+        catch
+        {
+            // Fall through to the power row.
+        }
+
+        result.Add((powerId, "power", 1));
+        return result;
+    }
+
+    /// <summary>
+    /// Hook.AfterSummon is called at the end of OstyCmd.Summon, after MaxHp,
+    /// healing and revival handling. This prefix runs synchronously when the
+    /// hook is invoked. A summon that returns early with zero, throws or is
+    /// cancelled before reaching this point records nothing.
+    /// </summary>
+    [HarmonyPatch(typeof(Hook), nameof(Hook.AfterSummon))]
+    [HarmonyPrefix]
+    public static void BeforeAfterSummon(Player summoner, decimal amount)
     {
         Safe.Run(() =>
         {
-            if (__state == null) return;
-            try
-            {
-                int actual = __state.Actual;
-                if (actual <= 0) return;
+            var pending = TakePendingSummon(summoner);
+            if (pending == null) return;
 
-                var allocations = AllocateActual(__state.Shares, actual);
-                foreach (var entry in allocations)
-                {
-                    if (entry.amount <= 0 || string.IsNullOrEmpty(entry.sourceId)) continue;
-                    CombatTracker.Instance.OnOstySummoned(entry.sourceId, entry.sourceType, entry.amount);
-                }
-            }
-            finally
+            int actual = (int)amount;
+            if (actual <= 0) return;
+
+            foreach (var entry in AllocateActual(pending.Shares, actual))
             {
-                PopPending(__state);
+                if (entry.amount <= 0 || string.IsNullOrEmpty(entry.sourceId)) continue;
+                CombatTracker.Instance.OnOstySummoned(entry.sourceId, entry.sourceType, entry.amount);
             }
         });
     }
 
-    private static void PopPending(PendingSummon pending)
+    private static PendingSummon? TakePendingSummon(Player summoner)
+    {
+        var stack = _pendingSummons.Value;
+        if (stack == null || stack.Count == 0) return null;
+
+        // Only the current top frame may be consumed. Scanning deeper would
+        // turn a leaked claim from a failed summon into a later wrong record.
+        var top = stack.Peek();
+        if (!ReferenceEquals(top.Summoner, summoner))
+        {
+            Safe.Warn("[OstySummonPatch] AfterSummon without matching top claim; ignored");
+            return null;
+        }
+        stack.Pop();
+        top.Consumed = true;
+        return top;
+    }
+
+    private static void RemovePending(PendingSummon pending)
     {
         var stack = _pendingSummons.Value;
         if (stack == null || stack.Count == 0) return;
-        if (ReferenceEquals(stack.Peek(), pending))
-        {
-            stack.Pop();
-            return;
-        }
 
-        // Defensive fallback for an unexpected nested order: remove only this
-        // instance, leaving other pending summons intact.
         var kept = new Stack<PendingSummon>();
+        bool removed = false;
         while (stack.Count > 0)
         {
             var item = stack.Pop();
-            if (!ReferenceEquals(item, pending)) kept.Push(item);
+            if (!removed && ReferenceEquals(item, pending))
+            {
+                removed = true;
+                continue;
+            }
+            kept.Push(item);
         }
         while (kept.Count > 0) stack.Push(kept.Pop());
     }
 
     /// <summary>
-    /// Scale raw source shares to the actual summon amount. The last source
-    /// receives the integer remainder so the sum is exact.
+    /// Allocate the final amount across the raw source weights with the shared
+    /// largest-remainder allocator; the sum is exact and ties keep source order.
     /// </summary>
     private static List<(string sourceId, string sourceType, int amount)> AllocateActual(
-        List<(string sourceId, string sourceType, int amount)> shares, int actual)
+        List<(string sourceId, string sourceType, int weight)> shares, int actual)
     {
-        var result = new List<(string sourceId, string sourceType, int amount)>();
-        if (shares.Count == 0) return result;
-
-        int rawTotal = 0;
-        foreach (var share in shares)
-            rawTotal += Math.Max(0, share.amount);
-        if (rawTotal <= 0)
-        {
-            result.Add((shares[0].sourceId, shares[0].sourceType, actual));
-            return result;
-        }
-
-        int allocated = 0;
-        for (int i = 0; i < shares.Count; i++)
-        {
-            var share = shares[i];
-            int amount = i == shares.Count - 1
-                ? actual - allocated
-                : (int)((long)actual * Math.Max(0, share.amount) / rawTotal);
-            allocated += amount;
-            if (amount > 0)
-                result.Add((share.sourceId, share.sourceType, amount));
-        }
-        return result;
+        return ContributionAllocation.Allocate(shares, actual);
     }
 }
 
@@ -4042,4 +3910,3 @@ public static class OrbEvokePatch
 // NOTE: All PowerHookContext patches (Ironclad, Silent, Defect, Necrobinder,
 // Regent, Shared) are applied via PowerHookContextPatcher.PatchAll()
 // in CommunityStatsMod.Initialize(), NOT via [HarmonyPatch] attributes.
-

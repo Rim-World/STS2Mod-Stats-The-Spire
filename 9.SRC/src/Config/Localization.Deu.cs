@@ -165,7 +165,7 @@ public static partial class L
         ["contrib.help_str_reduce"] = "Durch Stärkereduktion verhindert: abgeschwächte Gegnerangriffe, weil die Quelle die Gegnerstärke reduziert hat",
         ["contrib.help_self"] = "Eigenschaden: TP, die durch Opfergabe / Aderlass / usw. verloren gehen. Wird als roter Balken angezeigt, ist aber von der Verteidigungsquote ausgenommen, damit die Summe nie 100% übersteigt.",
         ["contrib.help_pet"] = "Vom Begleiter absorbiert: TP, die Osty oder Wuppi tatsächlich verloren haben, um Schaden für dich zu absorbieren; geblockter und überschüssiger Schaden sind ausgenommen.",
-        ["contrib.help_summon"] = "Beschwören: Maximale TP, die die Quelle Osty tatsächlich hinzugefügt hat. Kein absorbierter Schaden und nicht in der Gesamtverteidigung enthalten.",
+        ["contrib.help_summon"] = "Beschwören: Kumulierter Beschwörungswert, der der Quelle nach Modifikatoren gutgeschrieben wird. Das sind nicht die aktuellen maximalen TP von Osty, kein absorbierter Schaden und nicht in der Gesamtverteidigung enthalten.",
         ["contrib.help_pet_waste"] = "Begleiter-Verlust: verbleibende Osty-TP, die durch Knochensplitter oder Opfern zerstört wurden. Wird als separate rote Zeile angezeigt und von der Gesamtverteidigung abgezogen.",
         ["contrib.help_energy"] = "Erhaltene Energie: zusätzliche Energie, die die Quelle gewährt (oder eingespart) hat",
         ["contrib.help_heal"] = "Geheilte TP: tatsächlich wiederhergestellte TP, einschließlich der Heilung durch eine Erhöhung der max. TP",

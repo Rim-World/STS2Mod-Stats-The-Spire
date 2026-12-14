@@ -165,7 +165,7 @@ public static partial class L
         ["contrib.help_str_reduce"] = "MitigatedByStrReduction: 출처가 적의 힘을 감소시켜 약해진 적 공격",
         ["contrib.help_self"] = "SelfDamage: 제물 / 사혈 등으로 잃은 체력. 빨간 막대로 표시되지만 방어 비율에서 제외되어 합계가 100%를 넘지 않습니다.",
         ["contrib.help_pet"] = "PetAbsorbed: 골골이나 워피가 플레이어 대신 피해를 흡수하며 실제로 잃은 체력. 방어도로 막은 피해와 초과 피해는 제외됩니다.",
-        ["contrib.help_summon"] = "소환: 공급원이 골골이에게 실제로 추가한 최대 체력. 흡수 피해가 아니며 총 방어에 포함되지 않습니다.",
+        ["contrib.help_summon"] = "소환: 보정 후 공급원에 누적 기록된 소환 수치. 골골이의 현재 최대 체력이 아니며, 흡수 피해도 아니고, 총 방어에 포함되지 않습니다.",
         ["contrib.help_pet_waste"] = "PetWasted: 뼛조각이나 희생으로 파괴된 골골이의 남은 체력. 별도의 빨간 행으로 표시되며 총 방어에서 차감됩니다.",
         ["contrib.help_energy"] = "EnergyGained: 출처가 추가로 제공(또는 절약)한 에너지",
         ["contrib.help_heal"] = "HpHealed: 실제로 회복한 체력. 최대 체력 증가에 따른 회복도 포함",

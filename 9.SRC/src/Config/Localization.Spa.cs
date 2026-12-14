@@ -164,7 +164,7 @@ public static partial class L
         ["contrib.help_str_reduce"] = "MitigatedByStrReduction: ataques enemigos debilitados porque la fuente redujo la Fuerza del enemigo",
         ["contrib.help_self"] = "SelfDamage: PV perdidos por Ofrenda / Flebotomía / etc. Se muestran como una barra roja, pero se excluyen del % de defensa para que los totales nunca superen el 100 %.",
         ["contrib.help_pet"] = "PetAbsorbed: PV perdidos realmente por Nudillos o Wuppy al absorber daño por el jugador; el daño bloqueado y el exceso de daño no cuentan.",
-        ["contrib.help_summon"] = "Vincular: PV máximos que la fuente añadió realmente a Nudillos. No son daño absorbido y no cuentan en la defensa total.",
+        ["contrib.help_summon"] = "Vincular: valor de invocación acumulado que se atribuye a la fuente tras los modificadores. No son los PV máximos actuales de Nudillos, ni daño absorbido, y no cuentan en la defensa total.",
         ["contrib.help_pet_waste"] = "PetWasted: PV restantes de Nudillos destruidos por Metralla ósea o Sacrificio. Se muestra como una fila roja aparte y se resta de la defensa total.",
         ["contrib.help_energy"] = "EnergyGained: energía extra otorgada (o ahorrada) por la fuente",
         ["contrib.help_heal"] = "HpHealed: PV restaurados realmente, incluida la curación que acompaña a un aumento de PV máx.",

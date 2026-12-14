@@ -1,6 +1,6 @@
 # 第三方能力 hook 在战斗开始时自动接入来源上下文
 
-- 状态：已接受
+- 状态：被 ADR-021 取代（跳过策略与扫描范围部分）
 - 日期：2026-12-14
 - 当时项目版本：1.18.0
 - 相关文件：`9.SRC/src/Patches/PowerHookContextPatcher.cs`、`9.SRC/src/Patches/PowerHookAutoPatch.cs`、`9.SRC/src/Patches/CombatLifecyclePatch.cs`、`9.SRC/src/Patches/CombatHistoryPatch.cs`

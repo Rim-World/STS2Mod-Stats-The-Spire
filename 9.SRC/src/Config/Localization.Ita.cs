@@ -165,7 +165,7 @@ public static partial class L
         ["contrib.help_str_reduce"] = "MitigatedByStrReduction: attacchi nemici indeboliti perché la fonte ha ridotto la Forza del nemico",
         ["contrib.help_self"] = "SelfDamage: PV persi per Sacrificio / Salasso / ecc. Mostrati come barra rossa ma esclusi dalla percentuale di difesa, così i totali non superano mai il 100%.",
         ["contrib.help_pet"] = "PetAbsorbed: PV effettivamente persi da Osty o Wuppy per assorbire danni al posto del giocatore; il danno bloccato e quello in eccesso sono esclusi.",
-        ["contrib.help_summon"] = "Evocazione: PV massimi effettivamente aggiunti a Osty dalla fonte. Non sono danni assorbiti e non contano nella difesa totale.",
+        ["contrib.help_summon"] = "Evocazione: valore di evocazione cumulativo accreditato alla fonte dopo i modificatori. Non sono i PV massimi attuali di Osty, non sono danni assorbiti e non contano nella difesa totale.",
         ["contrib.help_pet_waste"] = "PetWasted: PV rimanenti di Osty distrutti da Frammenti Ossei o Immolazione. Mostrati come riga rossa separata e sottratti dalla difesa totale.",
         ["contrib.help_energy"] = "EnergyGained: energia extra fornita (o risparmiata) dalla fonte",
         ["contrib.help_heal"] = "HpHealed: PV realmente recuperati, inclusa la cura dovuta a un aumento dei PV massimi",

@@ -224,6 +224,7 @@ public sealed class CombatTracker
     // Actual cards drawn by the hand-draw path this turn. The first five
     // are the base draw; only later cards consume pending hand-draw bonuses.
     private int _handDrawCount;
+    private int _handDrawBase = 5;
     // Nested card plays: save the outer card context and restore it when the
     // inner play finishes. AutoRootId is saved too so a manual card nested in
     // an auto chain does not inherit the auto source.
@@ -1609,11 +1610,19 @@ public sealed class CombatTracker
             // that consume a planned draw-bonus source; a hand-limit cut
             // therefore leaves the source with less than its planned count.
             _handDrawCount++;
-            if (_handDrawCount > 5 && ContributionMap.Instance.PendingHandDrawNet > 0)
+            if (_handDrawCount > _handDrawBase)
             {
-                var bonus = ContributionMap.Instance.ConsumeOneHandDrawBonus();
+                var bonus = ContributionMap.Instance.PendingHandDrawNet > 0
+                    ? ContributionMap.Instance.ConsumeOneHandDrawBonus()
+                    : null;
                 if (bonus != null)
                     GetOrCreate(bonus.Value.sourceId, bonus.Value.sourceType).CardsDrawn++;
+                else
+                    // Innate cards or another mod can raise the draw count
+                    // after Hook.ModifyHandDraw. Those cards are still real
+                    // extra draws, so keep them visible as UNTRACKED instead
+                    // of dropping them from the total.
+                    GetOrCreate("UNTRACKED", "untracked").CardsDrawn++;
             }
             return;
         }
@@ -1641,6 +1650,20 @@ public sealed class CombatTracker
                 _pendingDrawSourceType = null;
             }
             return;
+        }
+
+        // A power hook can draw several cards while the power has sources
+        // from more than one card/relic. Rotate the draws over a weighted
+        // ticket ring instead of crediting every card to the first source.
+        if (_activePowerId != null
+            && ContributionMap.Instance.GetPowerSources(_activePowerId)?.Count > 1)
+        {
+            var share = ContributionMap.Instance.NextPowerDrawSource(_activePowerId);
+            if (share != null)
+            {
+                GetOrCreate(share.Value.sourceId, share.Value.sourceType).CardsDrawn++;
+                return;
+            }
         }
 
         var (sourceId, sourceType) = ResolveSource(null);
@@ -1826,7 +1849,11 @@ public sealed class CombatTracker
     /// counter; individual OnCardDrawn(true) events consume the planned
     /// bonuses only for cards beyond the base five.
     /// </summary>
-    public void BeginHandDrawAttribution() => _handDrawCount = 0;
+    public void BeginHandDrawAttribution(int baseCount = 5)
+    {
+        _handDrawCount = 0;
+        _handDrawBase = Math.Max(0, baseCount);
+    }
 
     // ── SeekingEdge Context ──────────────────────────────────
 
@@ -1893,14 +1920,13 @@ public sealed class CombatTracker
     // ── Osty Defense (HP absorption) ────────────────────────
     // The summon sources form one shared HP pool. Damage cannot be assigned
     // back to the source that supplied a particular HP point, so record the
-    // total on OSTY and keep the stack only for PetWasted accounting.
+    // total on OSTY. PetWasted uses Osty.CurrentHp at the kill boundary.
 
     public void OnOstyAbsorbedDamage(int damage)
     {
         if (damage <= 0) return;
 
         GetOrCreateAtOrigin(OstyParentId, "pet", null).PetAbsorbed += damage;
-        ContributionMap.Instance.ConsumeOstyHp(damage);
     }
 
     // ── Wuppy Defense (HP absorption) ───────────────────────
@@ -1925,10 +1951,6 @@ public sealed class CombatTracker
         // Summon value is a separate metric. It must not enter the defense
         // numerator or denominator, and it stays on a top-level source row.
         GetOrCreateAtOrigin(sourceId, sourceType, null).PetSummoned += hpAmount;
-
-        // The stack is retained only for the remaining-HP value used when an
-        // intentional kill records PetWasted.
-        ContributionMap.Instance.PushOstyHp(sourceId, sourceType, hpAmount);
     }
 
     /// <summary>
@@ -1936,12 +1958,9 @@ public sealed class CombatTracker
     /// the remaining HP pool; record that lost HP on the killing card as
     /// PetWasted. Other Kill paths (player death cleanup) do not record it.
     /// Idempotent: nested/duplicated Kill prefixes for the same death are ignored.
-    /// The bool overload is kept for deterministic probes and legacy callers;
-    /// production passes Osty.CurrentHp through the int overload.
+    /// The caller passes Osty.CurrentHp at the kill boundary; there is no
+    /// second HP ledger.
     /// </summary>
-    public void OnOstyKilled(bool allowPetWasted = true)
-        => OnOstyKilled(ContributionMap.Instance.GetRemainingOstyHpTotal(), allowPetWasted);
-
     public void OnOstyKilled(int remainingHp, bool allowPetWasted = true)
     {
         if (_ostyDeathHandled) return;
@@ -1960,8 +1979,6 @@ public sealed class CombatTracker
             // storing the cost there would make the row disappear.
             GetOrCreateAtOrigin(killerCardId, killerType, null).PetWasted += remainingHp;
         }
-
-        ContributionMap.Instance.ClearOstyHpStack();
     }
 
     // ── Doom Damage Attribution ─────────────────────────────

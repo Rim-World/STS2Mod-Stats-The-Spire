@@ -165,7 +165,7 @@ public static partial class L
         ["contrib.help_str_reduce"] = "Ograniczone przez obniżenie Siły: ataki wroga osłabione, ponieważ źródło obniżyło Siłę wroga",
         ["contrib.help_self"] = "Obrażenia własne: PŻ utracone przez Ofiarę / Upuszczenie krwi / itp. Pokazywane jako czerwony pasek, ale wyłączone z procentu obrony, więc sumy nigdy nie przekraczają 100%.",
         ["contrib.help_pet"] = "Pochłonięte przez chowańca: PŻ faktycznie utracone przez Kostka lub Glutka, aby pochłonąć obrażenia za gracza; zablokowane obrażenia i nadmiar są wyłączone.",
-        ["contrib.help_summon"] = "Przywołaj: maksymalne PŻ faktycznie dodane Kostkowi przez źródło. To nie pochłonięte obrażenia i nie wlicza się do łącznej obrony.",
+        ["contrib.help_summon"] = "Przywołaj: skumulowana wartość przywołania przypisana źródłu po modyfikatorach. To nie są obecne maksymalne PŻ Kostka, nie pochłonięte obrażenia i nie wlicza się do łącznej obrony.",
         ["contrib.help_pet_waste"] = "Straty chowańca: pozostałe PŻ Kostka zniszczone przez Odłamki kości lub Poświęcenie. Pokazywane jako osobny czerwony wiersz i odejmowane od łącznej obrony.",
         ["contrib.help_energy"] = "Uzyskana energia: dodatkowa energia przyznana (lub zaoszczędzona) przez źródło",
         ["contrib.help_heal"] = "Uleczone PŻ: faktycznie przywrócone PŻ, w tym leczenie towarzyszące wzrostowi maks. PŻ",

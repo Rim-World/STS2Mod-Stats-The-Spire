@@ -2,6 +2,37 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.20.0] - 2026-12-15
+
+### Added
+- Value-modifier hand draw now records every loaded `ModifyHandDraw`/`ModifyHandDrawLate` override (vanilla and third-party), including `Pendulum`, `Fiddle`, `STS1Port.Sts1BrutalityPower`, and `Hermit.FatalDesirePower`.
+- Positive and negative hand-draw modifiers are settled against the actual number of extra cards drawn. Unplanned extra cards such as `Innate` cards are reported as `UNTRACKED`.
+- Automatic patch diagnostics report candidate counts, installed patches, failures, shared patches, inherited official hook gaps, and elapsed time. Failed patches are retried at the next combat setup.
+- ADR-019, ADR-020, and ADR-021 document the hand-draw adapter, summon accounting boundary, and automatic-patch skip policy.
+
+### Changed
+- `PetSummoned` now means **cumulative modified summon value**. Each successful summon records the final `Hook.ModifySummonAmount` result; it does not claim to equal the current Max HP or a Max HP delta.
+- Summon source weights are captured before the modifier runs and allocated exactly once at the `Hook.AfterSummon` boundary. Zero, fractional, raised, cancelled, or failed summons no longer create ghost records.
+- `SicEmPower` summons resolve to the card that applied the debuff (`SIC_EM`) instead of falling back to `SIC_EM_POWER`.
+- Proportional allocation uses the largest-remainder method. Hand-draw modifiers and effect-hook draws from multi-source powers are split by recorded source amounts.
+- Legacy `OSTY` child-row absorption is normalized by the shared `ContributionDisplayViews.BuildDefenseView`; the chart no longer owns that logic.
+- Summon help text in all 13 interface languages explains cumulative modified summon values.
+- The LIFO HP stack and the obsolete `OnOstyKilled(bool)` overload are removed. `PetWasted` uses only the `Osty.CurrentHp` value at the kill boundary.
+- Version is now 1.20.0 in the assembly, manifest, settings, and ModConfig.
+
+### Fixed
+- Removing the hand-draw whitelist patches briefly also removed the `Hook.AfterEnergyReset` energy attribution that lived in the same class. `EnergyResetAttributionPatch` now owns that logic again, so per-turn energy from `WhisperingEarring`, `DemesnePower`, `FriendshipPower`, `PyrePower`, and `ModifyMaxEnergy` relics stays in `EnergyGained`.
+- Third-party `ModifyHandDraw` implementations and vanilla `Pendulum` were missing from `CardsDrawn`.
+- Negative hand-draw modifiers were discarded, causing positive sources to receive stale credit.
+- A hook that already had another mod's prefix/postfix was skipped without diagnostics; now only this mod's own context patch counts as already installed.
+- `SicEmPower` summons were attributed to the power row rather than the real card.
+- Async `OstyCmd.Summon` postfixes and UI preview calls could capture the wrong summon value.
+
+### Verification
+- v0.111.1 and v0.115.0 Release builds: 0 errors; 856,576 bytes; SHA-256 `dd7a412b60582ef497d62d150d210e82ebec3fad1ec4a4406d768fbdc4b3e6b4` for both builds.
+- v0.115.0 `ReviewFixProbe`: 70 PASS, 0 FAIL. v0.115.0 complete AutoSlayer regression and independent verification are recorded in `../3.DOCS/083-R-082R审阅修复与独立验证报告.md`.
+- v0.111.1 runtime, real Necrobinder end-to-end play, and user visual acceptance remain unverified.
+
 ## [1.19.0] - 2026-12-15
 
 ### Added

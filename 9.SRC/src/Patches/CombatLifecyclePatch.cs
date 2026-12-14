@@ -31,6 +31,8 @@ public static class CombatLifecyclePatch
         // Mod powers may be loaded after our initial Harmony pass. Patch their
         // hook overrides before this combat's first power hook fires.
         Safe.Run(() => PowerHookAutoPatcher.EnsurePatched());
+        Safe.Run(() => HandDrawAutoPatcher.EnsurePatched());
+        Safe.Run(() => OstySummonPatch.ResetPendingSummons());
 
         // Subscribe once per CombatManager instance. Both victory and defeat
         // fire CombatEnded exactly once; victory runs AfterCombatVictory
@@ -181,7 +183,10 @@ public static class CombatLifecyclePatch
         _combatResultSaved = true;
 
         if (CombatTracker.Instance.LiveCombatInProgress)
+        {
             CombatTracker.Instance.OnCombatEnd();
+            Safe.Run(() => OstySummonPatch.ResetPendingSummons());
+        }
 
         // Persist this combat snapshot for future Run History replay (PRD §3.12).
         var lastData = CombatTracker.Instance.LastCombatData;

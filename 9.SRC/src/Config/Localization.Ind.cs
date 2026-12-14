@@ -165,7 +165,7 @@ public static partial class L
         ["contrib.help_str_reduce"] = "MitigatedByStrReduction: serangan musuh yang melemah karena sumber mengurangi Kekuatan musuh",
         ["contrib.help_self"] = "SelfDamage: HP yang hilang dari Persembahan / Pendarahan / dll. Ditampilkan sebagai batang merah tetapi tidak dihitung dalam % pertahanan agar total tidak melebihi 100%.",
         ["contrib.help_pet"] = "PetAbsorbed: HP yang benar-benar hilang oleh Osty atau Wuppy untuk menyerap kerusakan bagi pemain; kerusakan yang diblokir dan kelebihan kerusakan tidak dihitung.",
-        ["contrib.help_summon"] = "Panggil: HP maksimum yang benar-benar ditambahkan sumber ke Osty. Ini bukan kerusakan yang diserap dan tidak dihitung dalam total pertahanan.",
+        ["contrib.help_summon"] = "Panggil: nilai panggilan kumulatif yang dikreditkan ke sumber setelah modifikasi. Ini bukan HP maksimum Osty saat ini, bukan kerusakan yang diserap, dan tidak dihitung dalam total pertahanan.",
         ["contrib.help_pet_waste"] = "PetWasted: sisa HP Osty yang dihancurkan oleh Kepingan Tulang atau Korbankan. Ditampilkan sebagai baris merah terpisah dan dikurangkan dari total pertahanan.",
         ["contrib.help_energy"] = "EnergyGained: energi tambahan yang diberikan (atau dihemat) oleh sumber",
         ["contrib.help_heal"] = "HpHealed: HP yang benar-benar dipulihkan, termasuk pemulihan dari kenaikan HP Maksimal",
