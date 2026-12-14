@@ -455,6 +455,7 @@ public static class ContributionPersistence
         UpgradeDamage = a.UpgradeDamage,
         EffectiveBlock = a.EffectiveBlock,
         PetAbsorbed = a.PetAbsorbed,
+        PetSummoned = a.PetSummoned,
         PetWasted = a.PetWasted,
         ModifierBlock = a.ModifierBlock,
         UpgradeBlock = a.UpgradeBlock,
@@ -510,6 +511,7 @@ public static class ContributionPersistence
             UpgradeDamage = d.UpgradeDamage,
             EffectiveBlock = effectiveBlock,
             PetAbsorbed = petAbsorbed,
+            PetSummoned = d.PetSummoned,
             PetWasted = petWasted,
             ModifierBlock = d.ModifierBlock,
             UpgradeBlock = d.UpgradeBlock,
@@ -597,6 +599,7 @@ public static class ContributionPersistence
         public int UpgradeDamage { get; set; }
         public int EffectiveBlock { get; set; }
         public int PetAbsorbed { get; set; }
+        public int PetSummoned { get; set; }
         public int PetWasted { get; set; }
         public int ModifierBlock { get; set; }
         public int UpgradeBlock { get; set; }

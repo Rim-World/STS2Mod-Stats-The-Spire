@@ -77,7 +77,7 @@ public partial class ContributionChart : VBoxContainer
     private const int BarCornerRadius = 4;
     private static int _rowCounter; // alternating background rows
 
-    public enum Category { Damage, Defense, Draw, Energy, Stars, Healing }
+    public enum Category { Damage, Defense, Summon, Draw, Energy, Stars, Healing }
 
     /// <summary>
     /// Controls how a single row renders for entries that carry both a
@@ -102,6 +102,68 @@ public partial class ContributionChart : VBoxContainer
         => a.EffectiveBlock + a.PetAbsorbed + a.ModifierBlock + a.MitigatedByDebuff
          + a.MitigatedByBuff + a.MitigatedByStrReduction + a.UpgradeBlock;
 
+    /// <summary>
+    /// Display-only view for the Defense section. New records store all Osty
+    /// absorption on the OSTY parent; legacy records may still carry it on
+    /// summon-source child rows. Sum both, show one Osty total, and leave the
+    /// attack and PetWasted fields on child rows untouched.
+    /// </summary>
+    private static IReadOnlyDictionary<string, ContributionAccum> BuildDefenseDisplayView(
+        IReadOnlyDictionary<string, ContributionAccum> data)
+    {
+        string? parentKey = null;
+        ContributionAccum? parent = null;
+        bool hasChildAbsorption = false;
+
+        foreach (var (key, accum) in data)
+        {
+            if (accum.SourceId == "OSTY" && accum.OriginSourceId == null)
+            {
+                parentKey = key;
+                parent = accum;
+            }
+            else if (accum.OriginSourceId == "OSTY" && accum.PetAbsorbed > 0)
+            {
+                hasChildAbsorption = true;
+            }
+        }
+
+        if (!hasChildAbsorption) return data;
+
+        var view = new Dictionary<string, ContributionAccum>(data);
+        int childAbsorption = 0;
+        foreach (var (key, accum) in data)
+        {
+            if (accum.OriginSourceId != "OSTY" || accum.PetAbsorbed <= 0) continue;
+            childAbsorption += accum.PetAbsorbed;
+            var clone = accum.Clone();
+            clone.PetAbsorbed = 0;
+            view[key] = clone;
+        }
+
+        if (parent != null && parentKey != null)
+        {
+            var parentClone = parent.Clone();
+            // Pre-1.19 LIFO absorption wrote consumed HP to child rows and only
+            // the stack remainder to the OSTY parent. Those portions are
+            // disjoint, so the display total is the sum.
+            parentClone.PetAbsorbed += childAbsorption;
+            view[parentKey] = parentClone;
+        }
+        else
+        {
+            var displayKey = view.ContainsKey("OSTY") ? "OSTY\u0001__display" : "OSTY";
+            view[displayKey] = new ContributionAccum
+            {
+                SourceId = "OSTY",
+                SourceType = "pet",
+                PetAbsorbed = childAbsorption,
+            };
+        }
+
+        return view;
+    }
+
     private static bool IsNegativeRow(RowMode mode)
         => mode == RowMode.NegativeOnly || mode == RowMode.NegativePetWasted;
 
@@ -124,6 +186,11 @@ public partial class ContributionChart : VBoxContainer
         chart.BuildSection(L.Get("chart.damage"), data, Category.Damage, DamageHeaderColor);
         chart.AddSeparator();
         chart.BuildSection(L.Get("chart.defense"), data, Category.Defense, DefenseHeaderColor);
+        if (data.Values.Any(a => a.PetSummoned > 0))
+        {
+            chart.AddSeparator();
+            chart.BuildSection(L.Get("chart.summon"), data, Category.Summon, DefenseHeaderColor);
+        }
         chart.AddSeparator();
         chart.BuildSection(L.Get("chart.draw"), data, Category.Draw, DrawHeaderColor);
         chart.AddSeparator();
@@ -177,6 +244,9 @@ public partial class ContributionChart : VBoxContainer
         AddSectionHeader(header, sectionColor ?? HeaderColor);
         _rowCounter = 0;
 
+        if (category == Category.Defense)
+            data = BuildDefenseDisplayView(data);
+
         // Separate top-level entries and sub-entries (cards with OriginSourceId)
         var topLevel = new List<(ContributionAccum accum, int value)>();
         var subEntries = new Dictionary<string, List<(ContributionAccum accum, int value)>>();
@@ -187,6 +257,7 @@ public partial class ContributionChart : VBoxContainer
             {
                 Category.Damage => accum.TotalDamage,
                 Category.Defense => accum.TotalDefense,
+                Category.Summon => accum.PetSummoned,
                 Category.Draw => accum.CardsDrawn,
                 Category.Energy => accum.EnergyGained,
                 Category.Stars => accum.StarsContribution,
@@ -288,6 +359,7 @@ public partial class ContributionChart : VBoxContainer
             totalVal = data.Values.Sum(a => category switch
             {
                 Category.Damage => a.TotalDamage,
+                Category.Summon => a.PetSummoned,
                 Category.Draw => a.CardsDrawn,
                 Category.Energy => a.EnergyGained,
                 Category.Stars => a.StarsContribution,
@@ -710,8 +782,11 @@ public partial class ContributionChart : VBoxContainer
         row.AddChild(nameLabel);
 
         // Play counts: manual plays are xN; auto plays are separate. Never
-        // show x0 for a source that only auto-played cards.
-        if (!IsNegativeRow(rowMode) && (accum.TimesPlayed > 0 || accum.AutoPlayedCount > 0))
+        // show x0 for a source that only auto-played cards. Summon rows show
+        // the summon amount, not how many times the source was played.
+        if (!IsNegativeRow(rowMode)
+            && category != Category.Summon
+            && (accum.TimesPlayed > 0 || accum.AutoPlayedCount > 0))
         {
             string playText;
             if (accum.TimesPlayed > 0 && accum.AutoPlayedCount > 0)
@@ -773,6 +848,8 @@ public partial class ContributionChart : VBoxContainer
                 BuildStarBar(barContainer, accum, value, maxVal, isSub, barWidth);
             else if (category == Category.Healing)
                 BuildHealBar(barContainer, accum, value, maxVal, isSub, barWidth);
+            else if (category == Category.Summon)
+                BuildSummonBar(barContainer, value, maxVal, isSub, barWidth);
             else
                 BuildSimpleBar(barContainer, accum, value, maxVal, isSub, barWidth);
         }
@@ -1005,6 +1082,12 @@ public partial class ContributionChart : VBoxContainer
         var barLength = maxVal > 0 ? (float)value / maxVal * barWidth : 0;
         var color = isSub ? SubBarColor : GetSourceColor(accum.SourceType);
         container.AddChild(CreateBar(barLength, BarHeight, color));
+    }
+
+    private static void BuildSummonBar(Control container, int value, int maxVal, bool isSub, float barWidth)
+    {
+        var barLength = maxVal > 0 ? (float)value / maxVal * barWidth : 0;
+        container.AddChild(CreateBar(barLength, BarHeight, isSub ? SubBarColor : PetBarColor));
     }
 
     private static Control CreateBar(float width, float height, Color color)

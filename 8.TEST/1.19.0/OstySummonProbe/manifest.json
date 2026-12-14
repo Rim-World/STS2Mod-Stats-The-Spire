@@ -1,0 +1,14 @@
+{
+  "id": "sts2_osty_summon_probe_1190",
+  "name": "StatsTheSpire Osty Summon Probe 1.19.0",
+  "author": "test",
+  "description": "Test-only probe: verify separate Osty summon and absorption stats, old-data aggregation, persistence, and chart sections.",
+  "version": "1.19.0",
+  "has_dll": true,
+  "has_pck": false,
+  "affects_gameplay": false,
+  "min_game_version": "0.111.1",
+  "dependencies": [
+    { "id": "sts2_statsthespire_local", "min_version": "1.19.0" }
+  ]
+}

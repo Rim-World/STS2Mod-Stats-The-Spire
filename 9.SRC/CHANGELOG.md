@@ -2,6 +2,29 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.19.0] - 2026-12-15
+
+### Added
+- `PetSummoned` records the actual Max HP added to Osty by each card, relic, potion, or power source.
+- A separate Summon section appears between Defense and Card Draw when summon data exists. It uses the existing pet green and does not add a new legend colour.
+- `chart.summon` and `contrib.help_summon` are available in all 13 interface languages.
+
+### Changed
+- Osty absorption now writes only to the `OSTY` parent `PetAbsorbed`. It is no longer split across summon-source child rows.
+- Legacy child-row `PetAbsorbed` values are aggregated into the `OSTY` row by a display-only view. Old JSON files are not rewritten or double-counted.
+- Summon amounts use the actual `Hook.ModifySummonAmount` result. `OstyCmd.Summon` is async, so the patch captures the value in the synchronous hook postfix instead of reading a Task result.
+- Summon values never enter `TotalDefense`, its percentage denominator, or defense bars.
+- Version is now 1.19.0 in the assembly, manifest, settings, and ModConfig.
+
+### Verification
+- v0.111.1 and v0.115.0 Release builds: 0 errors; 849,408 bytes; SHA-256 `e18691c8f790df8ad99db5cd8f1501c94f9f828b5fd09e840cab3107324cc8bc` for both builds.
+- v0.115.0 OstySummonProbe: `RESULT PASS pass=28 fail=0`; real summons `6+32+2=40`, absorption `OSTY=5` with no child absorption, multi-source `A=1 B=2`, potion `BONE_BREW=4`, DTO/aggregator round-trip PASS, old JSON parent `5` / child `0`, mixed parent remainder `5` + child `5` = `10`, old chart has no Summon header.
+- v0.115.0 SummonChartProbe: 480/660/760 widths, 11 rows, `bad=0`; Summon header and `32/6/2` percentages PASS.
+- v0.115.0 HelpProbe: `RESULT PASS rows=15 metrics=4`.
+- Static language gate: 12 localization files, both new keys present, help-panel wiring PASS.
+- Full AutoSlayer standard seed 71401: victory, Defect, 3/3 acts, floor 49, 28 combat files, 57 summary sources, exit code 0.
+- v0.111.1 runtime was not executed; only its Release build was verified. User visual acceptance remains pending.
+
 ## [1.18.0] - 2026-12-14
 
 ### Added

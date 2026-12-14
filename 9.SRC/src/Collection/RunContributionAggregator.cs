@@ -112,6 +112,7 @@ public sealed class RunContributionAggregator
             mem.UpgradeDamage        = Math.Max(mem.UpgradeDamage, disk.UpgradeDamage);
             mem.EffectiveBlock       = Math.Max(mem.EffectiveBlock, disk.EffectiveBlock);
             mem.PetAbsorbed          = Math.Max(mem.PetAbsorbed, disk.PetAbsorbed);
+            mem.PetSummoned          = Math.Max(mem.PetSummoned, disk.PetSummoned);
             mem.PetWasted            = Math.Max(mem.PetWasted, disk.PetWasted);
             mem.ModifierBlock        = Math.Max(mem.ModifierBlock, disk.ModifierBlock);
             mem.UpgradeBlock         = Math.Max(mem.UpgradeBlock, disk.UpgradeBlock);
@@ -140,6 +141,7 @@ public sealed class RunContributionAggregator
         UpgradeDamage           = src.UpgradeDamage,
         EffectiveBlock          = src.EffectiveBlock,
         PetAbsorbed             = src.PetAbsorbed,
+        PetSummoned             = src.PetSummoned,
         PetWasted               = src.PetWasted,
         ModifierBlock           = src.ModifierBlock,
         UpgradeBlock            = src.UpgradeBlock,
@@ -213,6 +215,7 @@ public sealed class RunContributionAggregator
                 ModifierDamage = src.ModifierDamage,
                 EffectiveBlock = src.EffectiveBlock,
                 PetAbsorbed = src.PetAbsorbed,
+                PetSummoned = src.PetSummoned,
                 PetWasted = src.PetWasted,
                 ModifierBlock = src.ModifierBlock,
                 MitigatedByDebuff = src.MitigatedByDebuff,

@@ -3408,43 +3408,63 @@ public static class CardGenerationOriginPatch
 
 // ═══════════════════════════════════════════════════════════
 // Osty Summon HP tracking
-// Records which card/relic summoned Osty HP for LIFO defense attribution.
+// Records the actual Max HP added to Osty, split by source. The same
+// stack remains available for PetWasted's remaining-HP calculation.
 // ═══════════════════════════════════════════════════════════
 
 [HarmonyPatch]
 public static class OstySummonPatch
 {
+    public sealed class PendingSummon
+    {
+        public Player Summoner { get; }
+        public List<(string sourceId, string sourceType, int amount)> Shares { get; }
+        public int Actual { get; set; }
+
+        public PendingSummon(Player summoner, List<(string sourceId, string sourceType, int amount)> shares)
+        {
+            Summoner = summoner;
+            Shares = shares;
+        }
+    }
+
+    private static readonly AsyncLocal<Stack<PendingSummon>?> _pendingSummons = new();
+
     /// <summary>
-    /// After OstyCmd.Summon completes, record the HP added to Osty's LIFO stack.
-    /// We use a Prefix to capture the source and amount, and Postfix to record.
+    /// Capture the source shares before the game applies Hook.ModifySummonAmount.
+    /// The synchronous hook postfix records the actual amount; the async
+    /// OstyCmd.Summon postfix consumes it without reading a Task result.
     /// </summary>
     [HarmonyPatch(typeof(OstyCmd), nameof(OstyCmd.Summon))]
     [HarmonyPrefix]
     public static void BeforeSummon(Player summoner, decimal amount, AbstractModel? source,
-        out List<(string sourceId, string sourceType, int amount)> __state)
+        out PendingSummon? __state)
     {
-        __state = new List<(string sourceId, string sourceType, int amount)>();
+        __state = null;
+        if (!CombatHistoryPatch.IsLocalPlayer(summoner)) return;
+
+        int summonAmount = (int)amount;
+        if (summonAmount <= 0) return;
+
+        var shares = new List<(string sourceId, string sourceType, int amount)>();
         try
         {
-            int summonAmount = (int)amount;
-            if (summonAmount <= 0) return;
-
             if (CombatTracker.Instance.ActiveAutoRootId != null)
             {
-                __state.Add((CombatTracker.Instance.ActiveAutoRootId!,
+                shares.Add((CombatTracker.Instance.ActiveAutoRootId!,
                     CombatTracker.Instance.ActiveAutoRootType ?? "card", summonAmount));
             }
             else if (source is CardModel card)
             {
-                __state.Add((card.Id.Entry ?? "unknown", "card", summonAmount));
+                shares.Add((card.Id.Entry ?? "unknown", "card", summonAmount));
             }
             else if (source is RelicModel relic)
             {
-                __state.Add((relic.Id.Entry ?? "unknown", "relic", summonAmount));
+                shares.Add((relic.Id.Entry ?? "unknown", "relic", summonAmount));
             }
             else if (source is PotionModel potion)
             {
-                __state.Add((potion.Id.Entry ?? "unknown", "potion", summonAmount));
+                shares.Add((potion.Id.Entry ?? "unknown", "potion", summonAmount));
             }
             else if (source is PowerModel power)
             {
@@ -3455,7 +3475,7 @@ public static class OstySummonPatch
                 var distributed = ContributionMap.Instance.DistributeByPowerSources(
                     power.Id.Entry ?? "unknown", summonAmount);
                 foreach (var entry in distributed)
-                    __state.Add(entry);
+                    shares.Add(entry);
             }
             else
             {
@@ -3463,34 +3483,122 @@ public static class OstySummonPatch
                 var powerSrcId = CombatTracker.Instance.ActivePowerSourceId;
                 if (powerSrcId != null)
                 {
-                    __state.Add((powerSrcId,
+                    shares.Add((powerSrcId,
                         CombatTracker.Instance.ActivePowerSourceType ?? "card", summonAmount));
                 }
                 else
                 {
-                    __state.Add((CombatTracker.Instance.ActiveCardId ?? "unknown", "card", summonAmount));
+                    shares.Add((CombatTracker.Instance.ActiveCardId ?? "unknown", "card", summonAmount));
                 }
             }
         }
         catch (Exception ex)
         {
+            // Never drop a local summon silently if source resolution failed.
+            shares.Add(("UNTRACKED", "untracked", Math.Max(1, summonAmount)));
             Safe.Warn($"[OstySummonPatch.Prefix] {ex.Message}");
         }
+
+        if (shares.Count == 0) return;
+        __state = new PendingSummon(summoner, shares);
+        _pendingSummons.Value ??= new Stack<PendingSummon>();
+        _pendingSummons.Value.Push(__state);
+    }
+
+    /// <summary>
+    /// OstyCmd.Summon is async: a postfix __result is the Task, not the
+    /// SummonResult. The synchronous hook runs inside the async body, so
+    /// record the actual value here and consume it in AfterSummon.
+    /// </summary>
+    [HarmonyPatch(typeof(Hook), nameof(Hook.ModifySummonAmount))]
+    [HarmonyPostfix]
+    public static void AfterModifySummonAmount(Player summoner, decimal __result)
+    {
+        var stack = _pendingSummons.Value;
+        if (stack == null || stack.Count == 0) return;
+        var pending = stack.Peek();
+        if (!ReferenceEquals(pending.Summoner, summoner)) return;
+        pending.Actual = Math.Max(0, (int)__result);
     }
 
     [HarmonyPatch(typeof(OstyCmd), nameof(OstyCmd.Summon))]
     [HarmonyPostfix]
-    public static void AfterSummon(List<(string sourceId, string sourceType, int amount)> __state)
+    public static void AfterSummon(PendingSummon? __state)
     {
         Safe.Run(() =>
         {
-            if (__state == null || __state.Count == 0) return;
-            foreach (var entry in __state)
+            if (__state == null) return;
+            try
             {
-                if (entry.amount <= 0 || string.IsNullOrEmpty(entry.sourceId)) continue;
-                CombatTracker.Instance.OnOstySummoned(entry.sourceId, entry.sourceType, entry.amount);
+                int actual = __state.Actual;
+                if (actual <= 0) return;
+
+                var allocations = AllocateActual(__state.Shares, actual);
+                foreach (var entry in allocations)
+                {
+                    if (entry.amount <= 0 || string.IsNullOrEmpty(entry.sourceId)) continue;
+                    CombatTracker.Instance.OnOstySummoned(entry.sourceId, entry.sourceType, entry.amount);
+                }
+            }
+            finally
+            {
+                PopPending(__state);
             }
         });
+    }
+
+    private static void PopPending(PendingSummon pending)
+    {
+        var stack = _pendingSummons.Value;
+        if (stack == null || stack.Count == 0) return;
+        if (ReferenceEquals(stack.Peek(), pending))
+        {
+            stack.Pop();
+            return;
+        }
+
+        // Defensive fallback for an unexpected nested order: remove only this
+        // instance, leaving other pending summons intact.
+        var kept = new Stack<PendingSummon>();
+        while (stack.Count > 0)
+        {
+            var item = stack.Pop();
+            if (!ReferenceEquals(item, pending)) kept.Push(item);
+        }
+        while (kept.Count > 0) stack.Push(kept.Pop());
+    }
+
+    /// <summary>
+    /// Scale raw source shares to the actual summon amount. The last source
+    /// receives the integer remainder so the sum is exact.
+    /// </summary>
+    private static List<(string sourceId, string sourceType, int amount)> AllocateActual(
+        List<(string sourceId, string sourceType, int amount)> shares, int actual)
+    {
+        var result = new List<(string sourceId, string sourceType, int amount)>();
+        if (shares.Count == 0) return result;
+
+        int rawTotal = 0;
+        foreach (var share in shares)
+            rawTotal += Math.Max(0, share.amount);
+        if (rawTotal <= 0)
+        {
+            result.Add((shares[0].sourceId, shares[0].sourceType, actual));
+            return result;
+        }
+
+        int allocated = 0;
+        for (int i = 0; i < shares.Count; i++)
+        {
+            var share = shares[i];
+            int amount = i == shares.Count - 1
+                ? actual - allocated
+                : (int)((long)actual * Math.Max(0, share.amount) / rawTotal);
+            allocated += amount;
+            if (amount > 0)
+                result.Add((share.sourceId, share.sourceType, amount));
+        }
+        return result;
     }
 }
 

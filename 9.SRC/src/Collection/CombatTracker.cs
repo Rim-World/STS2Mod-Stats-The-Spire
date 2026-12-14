@@ -1891,31 +1891,16 @@ public sealed class CombatTracker
     }
 
     // ── Osty Defense (HP absorption) ────────────────────────
-    // When Osty absorbs damage for the player, attribute defense to summon sources.
+    // The summon sources form one shared HP pool. Damage cannot be assigned
+    // back to the source that supplied a particular HP point, so record the
+    // total on OSTY and keep the stack only for PetWasted accounting.
 
     public void OnOstyAbsorbedDamage(int damage)
     {
         if (damage <= 0) return;
 
-        // Ensure OSTY parent entry exists
-        GetOrCreate(OstyParentId, "pet");
-
-        // Consume from LIFO stack to find which summon sources contributed
-        var consumed = ContributionMap.Instance.ConsumeOstyHp(damage);
-        foreach (var (sourceId, sourceType, amount) in consumed)
-        {
-            var accum = GetOrCreate(sourceId, sourceType, OstyParentId);
-            accum.PetAbsorbed += amount;
-        }
-
-        // If stack was insufficient (shouldn't normally happen), attribute remainder to OSTY itself
-        int totalConsumed = 0;
-        foreach (var (_, _, amount) in consumed) totalConsumed += amount;
-        int remainder = damage - totalConsumed;
-        if (remainder > 0)
-        {
-            GetOrCreate(OstyParentId, "pet").PetAbsorbed += remainder;
-        }
+        GetOrCreateAtOrigin(OstyParentId, "pet", null).PetAbsorbed += damage;
+        ContributionMap.Instance.ConsumeOstyHp(damage);
     }
 
     // ── Wuppy Defense (HP absorption) ───────────────────────
@@ -1932,8 +1917,17 @@ public sealed class CombatTracker
 
     public void OnOstySummoned(string sourceId, string sourceType, int hpAmount)
     {
+        if (hpAmount <= 0 || string.IsNullOrEmpty(sourceId)) return;
+
         // A fresh summon starts a fresh life: allow the next death to be recorded.
         _ostyDeathHandled = false;
+
+        // Summon value is a separate metric. It must not enter the defense
+        // numerator or denominator, and it stays on a top-level source row.
+        GetOrCreateAtOrigin(sourceId, sourceType, null).PetSummoned += hpAmount;
+
+        // The stack is retained only for the remaining-HP value used when an
+        // intentional kill records PetWasted.
         ContributionMap.Instance.PushOstyHp(sourceId, sourceType, hpAmount);
     }
 

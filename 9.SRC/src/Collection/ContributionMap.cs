@@ -15,6 +15,7 @@ public class ContributionAccum
     public int ModifierDamage { get; set; }      // from additive/multiplicative modifiers (Strength, etc.)
     public int EffectiveBlock { get; set; }      // actual damage mitigated by block
     public int PetAbsorbed { get; set; }         // HP lost by Osty/Wuppy to absorb damage for the player
+    public int PetSummoned { get; set; }         // Max HP actually added to Osty by this source
     public int PetWasted { get; set; }           // remaining Osty HP destroyed by an intentional kill
     public int ModifierBlock { get; set; }       // from additive/multiplicative block modifiers (Dexterity, etc.)
     public int MitigatedByDebuff { get; set; }   // damage prevented by Weak/etc on enemies
@@ -40,6 +41,12 @@ public class ContributionAccum
     public int TotalDamage => DirectDamage + AttributedDamage + ModifierDamage + UpgradeDamage;
     public int TotalDefense => EffectiveBlock + PetAbsorbed + ModifierBlock + MitigatedByDebuff + MitigatedByBuff + MitigatedByStrReduction + UpgradeBlock - SelfDamage - PetWasted;
 
+    /// <summary>
+    /// Shallow copy for display-only data views. All fields are value types or
+    /// immutable strings, so copying the object is enough.
+    /// </summary>
+    public ContributionAccum Clone() => (ContributionAccum)MemberwiseClone();
+
     public void MergeFrom(ContributionAccum other)
     {
         TimesPlayed += other.TimesPlayed;
@@ -49,6 +56,7 @@ public class ContributionAccum
         ModifierDamage += other.ModifierDamage;
         EffectiveBlock += other.EffectiveBlock;
         PetAbsorbed += other.PetAbsorbed;
+        PetSummoned += other.PetSummoned;
         PetWasted += other.PetWasted;
         ModifierBlock += other.ModifierBlock;
         MitigatedByDebuff += other.MitigatedByDebuff;

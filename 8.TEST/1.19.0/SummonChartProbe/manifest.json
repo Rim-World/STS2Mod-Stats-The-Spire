@@ -1,0 +1,14 @@
+{
+  "id": "sts2_summon_chart_probe_1190",
+  "name": "StatsTheSpire Summon Chart Probe 1.19.0",
+  "author": "test",
+  "description": "Test-only probe: check Summon section labels and row alignment at 480, 660, and 760 pixels.",
+  "version": "1.19.0",
+  "has_dll": true,
+  "has_pck": false,
+  "affects_gameplay": false,
+  "min_game_version": "0.111.1",
+  "dependencies": [
+    { "id": "sts2_statsthespire_local", "min_version": "1.19.0" }
+  ]
+}
