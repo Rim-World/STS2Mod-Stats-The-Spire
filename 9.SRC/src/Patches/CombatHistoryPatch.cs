@@ -960,6 +960,11 @@ public static class PowerHookContextPatcher
         // Stampede's auto-played cards get power context from
         // AfterAutoPostPlayPhaseEntered above, then generate their own CardPlay events.
 
+        // Third-party powers are not known at compile time. Attach the same
+        // prefix/postfix pair to every hook method declared by a mod power;
+        // EnsurePatched runs at combat setup when ModelDb is populated.
+        PowerHookAutoPatcher.Attach(harmony, prefix, postfix);
+
         // NOTE: TemporaryStrengthPower.AfterSideTurnEnd is handled by TempStrengthRevertPatch
         // with specific revert logic, not the generic Set/Clear power context.
     }
@@ -3416,31 +3421,41 @@ public static class OstySummonPatch
     [HarmonyPatch(typeof(OstyCmd), nameof(OstyCmd.Summon))]
     [HarmonyPrefix]
     public static void BeforeSummon(Player summoner, decimal amount, AbstractModel? source,
-        out (string sourceId, string sourceType, int amount) __state)
+        out List<(string sourceId, string sourceType, int amount)> __state)
     {
-        __state = ("", "", 0);
+        __state = new List<(string sourceId, string sourceType, int amount)>();
         try
         {
             int summonAmount = (int)amount;
             if (summonAmount <= 0) return;
 
-            string sourceId;
-            string sourceType;
-
             if (CombatTracker.Instance.ActiveAutoRootId != null)
             {
-                sourceId = CombatTracker.Instance.ActiveAutoRootId!;
-                sourceType = CombatTracker.Instance.ActiveAutoRootType ?? "card";
+                __state.Add((CombatTracker.Instance.ActiveAutoRootId!,
+                    CombatTracker.Instance.ActiveAutoRootType ?? "card", summonAmount));
             }
             else if (source is CardModel card)
             {
-                sourceId = card.Id.Entry ?? "unknown";
-                sourceType = "card";
+                __state.Add((card.Id.Entry ?? "unknown", "card", summonAmount));
             }
             else if (source is RelicModel relic)
             {
-                sourceId = relic.Id.Entry ?? "unknown";
-                sourceType = "relic";
+                __state.Add((relic.Id.Entry ?? "unknown", "relic", summonAmount));
+            }
+            else if (source is PotionModel potion)
+            {
+                __state.Add((potion.Id.Entry ?? "unknown", "potion", summonAmount));
+            }
+            else if (source is PowerModel power)
+            {
+                // SummonNextTurnPower (Invoke), DevourLifePower, SicEmPower and
+                // future mod powers pass the power itself as the source. Resolve
+                // the card/relic/potion that applied that power. If the source
+                // map is empty, keep the power id instead of "unknown".
+                var distributed = ContributionMap.Instance.DistributeByPowerSources(
+                    power.Id.Entry ?? "unknown", summonAmount);
+                foreach (var entry in distributed)
+                    __state.Add(entry);
             }
             else
             {
@@ -3448,17 +3463,14 @@ public static class OstySummonPatch
                 var powerSrcId = CombatTracker.Instance.ActivePowerSourceId;
                 if (powerSrcId != null)
                 {
-                    sourceId = powerSrcId;
-                    sourceType = CombatTracker.Instance.ActivePowerSourceType ?? "card";
+                    __state.Add((powerSrcId,
+                        CombatTracker.Instance.ActivePowerSourceType ?? "card", summonAmount));
                 }
                 else
                 {
-                    sourceId = CombatTracker.Instance.ActiveCardId ?? "unknown";
-                    sourceType = "card";
+                    __state.Add((CombatTracker.Instance.ActiveCardId ?? "unknown", "card", summonAmount));
                 }
             }
-
-            __state = (sourceId, sourceType, summonAmount);
         }
         catch (Exception ex)
         {
@@ -3468,12 +3480,16 @@ public static class OstySummonPatch
 
     [HarmonyPatch(typeof(OstyCmd), nameof(OstyCmd.Summon))]
     [HarmonyPostfix]
-    public static void AfterSummon((string sourceId, string sourceType, int amount) __state)
+    public static void AfterSummon(List<(string sourceId, string sourceType, int amount)> __state)
     {
         Safe.Run(() =>
         {
-            if (__state.amount <= 0 || string.IsNullOrEmpty(__state.sourceId)) return;
-            CombatTracker.Instance.OnOstySummoned(__state.sourceId, __state.sourceType, __state.amount);
+            if (__state == null || __state.Count == 0) return;
+            foreach (var entry in __state)
+            {
+                if (entry.amount <= 0 || string.IsNullOrEmpty(entry.sourceId)) continue;
+                CombatTracker.Instance.OnOstySummoned(entry.sourceId, entry.sourceType, entry.amount);
+            }
         });
     }
 }

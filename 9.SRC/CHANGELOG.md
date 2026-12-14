@@ -2,6 +2,24 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [1.18.0] - 2026-12-14
+
+### Added
+- Third-party Mod power hook overrides now receive the existing power-source context automatically at combat setup. The scan covers only PowerModel types whose assembly is not the game assembly; official powers keep their explicit registry.
+- `OstyCmd.Summon` now resolves a `PowerModel` source through the recorded power-source map, handles `PotionModel` sources, and splits a summon across multiple recorded sources. A missing map falls back to the power ID instead of `unknown`.
+
+### Changed
+- `RushdownPower` (猛虎下山) draws now credit `WATCHER_RUSHDOWN.CardsDrawn`; the probe measured `0→1` while `UNTRACKED` stayed `0`.
+- `SummonNextTurnPower` (唤起) summon absorption now credits `INVOKE.PetAbsorbed`; the probe measured `0→5` with `unknown=0`.
+- Version is now 1.18.0 in the assembly, manifest, settings, and ModConfig.
+
+### Verification
+- v0.111.1 and v0.115.0 Release builds: 0 errors; 842,752 bytes; SHA-256 `5e43a6a4fb80553df2ea952c0685554c7c2f82b31cac97956fa7907232e3d61a` for both builds.
+- v0.115.0 PowerDrawProbe: `RESULT PASS pass=15 fail=0`; automatic scan installed 403 third-party hooks, skipped 1 existing prefix, failed 0 across 464 types.
+- `RushdownPower` hook prefix present; `WATCHER_RUSHDOWN.CardsDrawn 0→1`; `UNTRACKED 0→0`.
+- Manual `SUMMON_NEXT_TURN_POWER` source: `INVOKE.PetAbsorbed 0→5`; `unknown=0`. Real `INVOKE` card play then turn-start summon: `INVOKE=5→7`, expected `+2`, `unknown=0`. Potion source `AMBERGRIS` recorded 2; multi-source `PROBE_A=1`, `PROBE_B=2`.
+- Full AutoSlayer standard seed 71401: victory, Defect, 3/3 acts, floor 49, 27 combat files, 55 summary sources, exit code 0.
+
 ## [1.17.1] - 2026-12-14
 
 ### Fixed

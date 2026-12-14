@@ -1,0 +1,15 @@
+{
+  "id": "sts2_powerdraw_probe_1180",
+  "name": "StatsTheSpire Power Draw Probe 1.18.0",
+  "author": "test",
+  "description": "Test-only probe: verify generic third-party power draw attribution and power-sourced Osty summons.",
+  "version": "1.18.0",
+  "has_dll": true,
+  "has_pck": false,
+  "affects_gameplay": false,
+  "min_game_version": "0.111.1",
+  "dependencies": [
+    { "id": "sts2_statsthespire_local", "min_version": "1.18.0" },
+    { "id": "Watcher", "min_version": "0.0.0" }
+  ]
+}

@@ -28,6 +28,10 @@ public static class CombatLifecyclePatch
         _combatResultSaved = false;
         _combatResultShown = false;
 
+        // Mod powers may be loaded after our initial Harmony pass. Patch their
+        // hook overrides before this combat's first power hook fires.
+        Safe.Run(() => PowerHookAutoPatcher.EnsurePatched());
+
         // Subscribe once per CombatManager instance. Both victory and defeat
         // fire CombatEnded exactly once; victory runs AfterCombatVictory
         // (Burning Blood / Black Blood / Meat on the Bone) first, so the flush
