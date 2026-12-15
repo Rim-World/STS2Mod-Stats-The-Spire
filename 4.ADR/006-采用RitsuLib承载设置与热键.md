@@ -1,6 +1,7 @@
 # 采用 RitsuLib 承载设置与热键
 
 - 状态：已接受
+- 适用范围说明：下游第 6 条中的构建版本清单已由 ADR-015 更新为 v0.111.1 与 v0.115.0；RitsuLib 依赖的最低版本随兼容基线升级。
 - 日期：2026-11-19
 - 项目版本：1.4.4（决策时）；目标版本 1.5.0
 - 相关文件：`2.PLANS/008-M-RitsuLib迁移与对局身份修复.md`、`9.SRC/sts2_statsthespire_local.csproj`、`9.SRC/manifest.json`、`9.SRC/src/CommunityStatsMod.cs`、`9.SRC/src/UI/FilterPanel.cs`

@@ -32,7 +32,8 @@
 - v0.111.1 and v0.115.0 Release builds: 0 errors; 856,576 bytes; SHA-256 `dd7a412b60582ef497d62d150d210e82ebec3fad1ec4a4406d768fbdc4b3e6b4` for both builds.
 - v0.115.0 `ReviewFixProbe`: 70 PASS, 0 FAIL. v0.115.0 complete AutoSlayer regression and independent verification are recorded in `../3.DOCS/083-R-082R审阅修复与独立验证报告.md`.
 - v0.111.1 runtime (2026-12-15, game downgraded by user): headless load and profile ready; `ReviewFixProbe` 64 PASS / 0 FAIL / 4 SKIP; `HelpProbe` PASS; adapted independent audit probe 19 PASS / 0 FAIL / 1 SKIP; `ResidualRiskProbe` 35 PASS / 0 FAIL / 1 SKIP; `SummonChartProbe` rerun PASS. Complete AutoSlayer seed 71401 defeated all three act bosses and ended at floor 49 when AutoSlay's max-floor guard abandoned the run (`victory=False`, `abandoned=True`, `EXIT=0`, no mod exceptions). Details are in `../3.DOCS/084-R-1.20.0-v0.111.1运行验证与三条残余限制说明.md`.
-- Remaining unverified: real Necrobinder end-to-end play, a natural `ModifyHandDrawLate` sample, the real Loadout settings page, multiplayer source isolation, and user visual acceptance.
+- User visual acceptance (2026-12-15): the owner accepted the help panel, the combat contribution panel, and all displayed items and attribution as correct. The owner also confirmed on 2026-12-15 that the three residual limits stay as designed: inherited official-hook gaps are diagnostic only; fractional hand-draw modifiers round up per model (actual card draws are integer-only); abstract third-party base classes and generic definitions are not adapted separately.
+- Remaining unverified coverage: real Necrobinder end-to-end play, a natural `ModifyHandDrawLate` sample, the real Loadout settings page, and multiplayer source isolation. These exploratory gaps do not block acceptance; see `../3.DOCS/084-R-1.20.0-v0.111.1运行验证与三条残余限制说明.md`.
 
 ## [1.19.0] - 2026-12-15
 
