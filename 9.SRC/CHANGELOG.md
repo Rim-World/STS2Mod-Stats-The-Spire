@@ -2,6 +2,11 @@
 
 本文件遵循 Keep a Changelog。项目级版本日志见 `../7.ChangeLog/`。
 
+## [Unreleased]
+
+### Changed
+- GitHub Release `v1.20.0` now includes `sts2_statsthespire_local-1.20.0.zip` with one top-level `sts2_statsthespire_local/` folder and the seven installation files. The Chinese and English READMEs and the release notes now describe the ZIP installation; the seven loose release files remain available. Mod binaries, manifest, settings, and version are unchanged (2026-12-17).
+
 ## [1.20.0] - 2026-12-15
 
 ### Added

@@ -223,8 +223,10 @@ Stats the Spire（本地版）是杀戮尖塔 2 的纯离线数据分析工具�
 ## 安装
 
 1. 先安装完整的 `STS2-RitsuLib` 模组文件夹到 `mods/`（0.6.21 或更新兼容版本）。不能只复制根 DLL。
-2. 将 `sts2_statsthespire_local` 文件夹放入游戏目录的 `mods/` 文件夹。发布包内的 DLL、PCK、manifest、settings、README 与 LICENSE 一并放入。
+2. 从 [GitHub Release v1.20.0](https://github.com/Rim-World/STS2Mod-Stats-The-Spire/releases/tag/v1.20.0) 下载 `sts2_statsthespire_local-1.20.0.zip`，解压到游戏目录的 `mods/` 文件夹。压缩包内只有一个顶层 `sts2_statsthespire_local/` 文件夹，已包含 DLL、PCK、manifest、settings、README 与 LICENSE。
 3. 启动游戏，Mod 会按 manifest 中的依赖顺序加载。
+
+发布页也保留 7 个单独的附件。若逐个下载，请自行创建 `mods/sts2_statsthespire_local/` 并把 7 个文件全部放入。
 
 > **只保留一个副本。** 本地版与旧创意工坊版共用 ID `sts2_statsthespire_local`。如果创意工坊原版仍在订阅列表中，先取消订阅或禁用。只取消本地版的勾选不会禁用创意工坊副本。
 

@@ -225,8 +225,10 @@ Auto-clean is on by default. At startup, contribution directories and legacy fla
 ## Installation
 
 1. Install the complete `STS2-RitsuLib` mod folder under `mods/` (0.6.21 or newer compatible). Copying only the root DLL is not enough.
-2. Place the `sts2_statsthespire_local` folder into the game directory's `mods/` folder. Copy the DLL, PCK, manifest, settings, READMEs, and LICENSE from the release package.
+2. Download `sts2_statsthespire_local-1.20.0.zip` from [GitHub Release v1.20.0](https://github.com/Rim-World/STS2Mod-Stats-The-Spire/releases/tag/v1.20.0) and extract it into the game directory's `mods/` folder. The archive contains one top-level `sts2_statsthespire_local/` folder with the DLL, PCK, manifest, settings, READMEs, and LICENSE.
 3. Launch the game. The manifest dependency loads RitsuLib first.
+
+The release page also keeps the seven files as separate assets. If you download them individually, create `mods/sts2_statsthespire_local/` and put all seven files in it.
 
 > **Keep one copy only.** The local build and the old Workshop build share the ID `sts2_statsthespire_local`. Unsubscribe from or disable the Workshop copy first. Unchecking the local copy does not disable the Workshop copy.
 

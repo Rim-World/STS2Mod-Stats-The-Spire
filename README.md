@@ -4,12 +4,12 @@
 
 ## 当前状态
 
-- 最新成品在 `10.OUTPUT/1.20.0/`，包含 DLL、PCK、manifest、settings、README 与 LICENSE。
+- 最新成品在 `10.OUTPUT/1.20.0/`，包含 DLL、PCK、manifest、settings、README 与 LICENSE，以及 GitHub Release 使用的 `sts2_statsthespire_local-1.20.0.zip` 安装包。
 - 1.20.0 完成手抽数值修正的通用采集、奥斯提累计召唤值记账、自动补丁诊断与旧数据共享展示。本版累积包含 1.16.0 至 1.19.0 的 v0.115.0 兼容、最大生命值统计、名称本地化、第三方能力来源与召唤分区。
 - v0.111.1 与 v0.115.0 的 Release 构建均为 0 错误，DLL SHA-256 一致。v0.115.0 探针 70/70，完整 AutoSlayer 71401 为 victory；v0.111.1 探针 64 PASS / 0 FAIL / 4 SKIP，完整 AutoSlayer 完成 3 幕、49 层后由 max floor 保护主动放弃（非 victory，EXIT=0）。
 - 用户于 2026-12-15 实机验收帮助面板、战斗贡献面板及全部显示项目与归因内容，通过验收；RQ-043 至 RQ-049 已验收。
 - 三条残余限制经用户确认维持现状，不阻断验收。真实亡灵契约师自然整局、`ModifyHandDrawLate` 自然样本、Loadout 真实设置页与多人来源隔离属于探索性覆盖缺口，详见 `3.DOCS/084-R`。
-- GitHub Release `v1.20.0` 已发布：<https://github.com/Rim-World/STS2Mod-Stats-The-Spire/releases/tag/v1.20.0>。发布与文档修正记录见 `3.DOCS/085-R`。Steam 创意工坊已由维护者自行发布（用户 2026-12-15 确认）。
+- GitHub Release `v1.20.0` 已发布：<https://github.com/Rim-World/STS2Mod-Stats-The-Spire/releases/tag/v1.20.0>。发布与文档修正记录见 `3.DOCS/085-R`。2026-12-17 增补 ZIP 安装包并更新 README 与 Release 说明，见 `3.DOCS/087-R`。Steam 创意工坊已由维护者自行发布（用户 2026-12-15 确认）。
 
 ## 文档导航
 

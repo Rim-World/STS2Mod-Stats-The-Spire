@@ -42,11 +42,15 @@ dotnet build 9.SRC/sts2_statsthespire_local.csproj -c Release -p:STS2GameDir="<S
 - `sts2_statsthespire_local.pck`（Mod 信息页封面）
 - `README_ZH.md`、`README_EN.md`、`LICENSE`
 
+`10.OUTPUT/1.20.0/` 另有 GitHub Release 使用的 ZIP 安装包 `sts2_statsthespire_local-1.20.0.zip`，顶层目录为 `sts2_statsthespire_local/`。
+
 ## 安装
 
-先把完整的 `STS2-RitsuLib` 模组文件夹放入游戏的 `mods/`；只复制根 DLL 不足以加载设置页。RitsuLib 最低版本为 0.6.21。
+先安装完整的 `STS2-RitsuLib` 模组文件夹到游戏的 `mods/`；只复制根 DLL 不足以加载设置页。RitsuLib 最低版本为 0.6.21。
 
-再把发布目录中的以下文件放入游戏的 `mods/sts2_statsthespire_local/`：
+从 GitHub Release 下载 `sts2_statsthespire_local-1.20.0.zip` 并解压到游戏的 `mods/`。压缩包只有一个顶层 `sts2_statsthespire_local/` 文件夹，已包含下列 7 个文件。`10.OUTPUT/1.20.0/sts2_statsthespire_local-1.20.0.zip` 是同一安装包的本地副本。
+
+若逐个下载发布页的 7 个散文件，请在游戏的 `mods/sts2_statsthespire_local/` 中放入：
 
 - `manifest.json`
 - `sts2_statsthespire_local.dll`
