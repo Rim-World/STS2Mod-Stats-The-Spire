@@ -242,7 +242,7 @@ mods/sts2_statsthespire_local/
 ├── sts2_statsthespire_local.pck       # Mod info-page cover asset
 ├── README_EN.md                       # This document
 ├── README_ZH.md                       # Chinese documentation
-└── LICENSE                            # MIT License (new and modified code)
+└── LICENSE                            # MITNC-1.0 License (new and modified code)
 
 mods/STS2-RitsuLib/                    # Installed separately by the player
 ├── STS2-RitsuLib.dll
@@ -279,6 +279,6 @@ See `3.DOCS/084-R` in the project repository for validation results and limits. 
 
 - Source baseline: `https://github.com/reddots1453/STS2mod-Stats_the_Spire`.
 - Original author: `reddots1453`.
-- This maintenance repository is released under the MIT License. The full text is in `LICENSE`.
-- The upstream repository has no declared license. The MIT grant covers only code added or modified in this maintenance repository, not upstream code.
+- Code added or modified in this maintenance repository is released under the [MITNC-1.0 (MIT + No Claude)](https://github.com/the-shop/mitnc) license. The full text is in [LICENSE](LICENSE). This source-available license is based on MIT-style terms, excludes Anthropic, PBC and its affiliates, and requires derivative works to retain the same exclusion; it is not an OSI-approved open-source license.
+- The upstream repository has no declared license. The MITNC-1.0 grant covers only code added or modified in this maintenance repository, not upstream code.
 - Upstream source and author attribution are retained.

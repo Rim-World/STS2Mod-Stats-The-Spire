@@ -42,4 +42,4 @@ dotnet build 9.SRC/sts2_statsthespire_local.csproj -c Release -p:STS2GameDir="<S
 
 ## 来源与授权
 
-源码基线：`https://github.com/reddots1453/STS2mod-Stats_the_Spire`。原作者为 `reddots1453`。本维护仓库新增与修改的代码按 MIT License 发布，许可证全文见 `LICENSE`；上游仓库未声明许可证，MIT 授权不覆盖上游代码。上游来源与作者署名保留。
+源码基线：`https://github.com/reddots1453/STS2mod-Stats_the_Spire`。原作者为 `reddots1453`。本维护仓库新增与修改的代码按 [MITNC-1.0（MIT + No Claude）](https://github.com/the-shop/mitnc) 许可发布，许可证全文见 [LICENSE](LICENSE)。该许可基于 MIT 风格条款，排除了 Anthropic, PBC 及其关联方，并要求衍生作品保留相同的排除条款；它是源码可用许可，不是 OSI 认可的开源许可。上游仓库未声明许可证，MITNC-1.0 授权不覆盖上游代码。上游来源与作者署名保留。

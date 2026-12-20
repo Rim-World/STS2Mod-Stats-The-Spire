@@ -2,7 +2,7 @@
 
 Slay the Spire 2 的纯离线统计 Mod。显示战斗贡献、个人生涯统计、怪物意图状态机、药水/卡牌掉落概率、问号房间概率与商店价格。
 
-本仓库是基于作者公开源码的维护分支，按 MIT License 发布，许可证全文见 `LICENSE`。当前版本 1.20.0，同一 DLL 目标兼容游戏 v0.111.1 与 v0.115.0；v0.113.1 与 v0.114.0 只保留历史记录，不属于当前验收基线。本 Mod 代码不联网、不上传数据、不修改游戏平衡；硬依赖 `STS2-RitsuLib 0.6.21` 或更新兼容版本，RitsuLib 自身可能发送遥测。
+本仓库是基于作者公开源码的维护分支。本维护仓库新增与修改的代码按 MITNC-1.0（MIT + No Claude）许可发布；该许可基于 MIT 风格条款并排除 Anthropic, PBC 及其关联方，属于源码可用许可，不是 OSI 认可的开源许可。上游仓库未声明许可证，MITNC-1.0 授权不覆盖上游代码。许可证全文见 `LICENSE`。当前版本 1.20.0，同一 DLL 目标兼容游戏 v0.111.1 与 v0.115.0；v0.113.1 与 v0.114.0 只保留历史记录，不属于当前验收基线。本 Mod 代码不联网、不上传数据、不修改游戏平衡；硬依赖 `STS2-RitsuLib 0.6.21` 或更新兼容版本，RitsuLib 自身可能发送遥测。
 
 ## 功能
 
@@ -79,4 +79,4 @@ dotnet build 9.SRC/sts2_statsthespire_local.csproj -c Release -p:STS2GameDir="<S
 
 ## 许可证与来源
 
-源码基线来自 `https://github.com/reddots1453/STS2mod-Stats_the_Spire`，原作者为 `reddots1453`。本维护仓库新增与修改的代码按 MIT License 发布，许可证全文见 `LICENSE`。上游仓库未声明许可证；`LICENSE` 的 MIT 授权不覆盖上游代码。上游来源与作者署名保留。
+源码基线来自 `https://github.com/reddots1453/STS2mod-Stats_the_Spire`，原作者为 `reddots1453`。本维护仓库新增与修改的代码按 [MITNC-1.0（MIT + No Claude）](https://github.com/the-shop/mitnc) 许可发布，许可证全文见 [LICENSE](LICENSE)。该许可基于 MIT 风格条款，排除了 Anthropic, PBC 及其关联方，并要求衍生作品保留相同的排除条款；它是源码可用许可，不是 OSI 认可的开源许可。上游仓库未声明许可证；`LICENSE` 的 MITNC-1.0 授权不覆盖上游代码。上游来源与作者署名保留。
